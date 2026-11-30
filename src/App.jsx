@@ -14,6 +14,7 @@ import solarFarmSideImg from './assets/solar-farm-side.png';
 import EnergyCostChartsTab from './components/EnergyCostChartsTab.jsx';
 import NysegMonthlyBillsTab from './components/NysegMonthlyBillsTab.jsx';
 import EnhancementsTab from './components/EnhancementsTab.jsx';
+import HourlySeasonalReportTab from './components/HourlySeasonalReportTab.jsx';
 import initialSolarEnhancements from './data/solarEnhancements.json';
 import { answerSolarQuestion } from './utils/solarAiEngine.js';
 
@@ -70,6 +71,7 @@ const TOP_MENU_ITEMS = [
   { id: 'datagrid', label: 'Interval Data Grid' },
   { id: 'distribution', label: 'Energy Distribution' },
   { id: 'charts', label: 'Comparison & Cost' },
+  { id: 'hourly', label: 'Hourly Usage Report' },
   { id: 'bills', label: 'NYSEG Monthly Bills' },
   { id: 'estimator', label: 'Credit forecaster' },
   { id: 'monthly', label: 'Production by month' },
@@ -4090,6 +4092,20 @@ function HeliosPulsePortalInner() {
             dividerBorder={dividerBorder}
             pillBtnSecondary={pillBtnSecondary}
             pageBg={pageBg}
+          />
+        )}
+
+        {/* TAB: HOURLY USAGE & SEASONAL REPORT */}
+        {activeTab === 'hourly' && (
+          <HourlySeasonalReportTab
+            reconciledRowsChrono={reconciledRowsChrono}
+            darkMode={darkMode}
+            cardBg={cardBg}
+            calloutBg={calloutBg}
+            subPanelBg={subPanelBg}
+            mutedText={mutedText}
+            dividerBorder={dividerBorder}
+            pillBtnSecondary={pillBtnSecondary}
           />
         )}
 

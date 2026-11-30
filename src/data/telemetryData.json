@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-11-30T12:30:47.859Z",
+    "generated_at": "2026-11-30T21:08:14.488Z",
     "sync_schedule": "Daily at 7:30 AM America/New_York",
     "location": "Yorktown Heights / Jefferson Valley, NY 10598",
     "sunrun_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv",
@@ -23,7 +23,7 @@
     "cumulative_net_credit_bank_kwh": 1330.167
   },
   "task_scheduler": {
-    "checkedAt": "2026-11-30 07:30:47",
+    "checkedAt": "2026-11-30 16:08:14",
     "action": "status",
     "target": "both",
     "runResults": [],
@@ -92,19 +92,18 @@
         "label": "GitHub Pages Mobile Sync & Push",
         "taskName": "HeliosPulse_Daily_730AM_CSV_Sync",
         "schedule": "Daily at 7:30 AM",
-        "state": "Running",
+        "state": "Ready",
         "lastRunTime": "2026-11-30 07:30:01",
-        "lastTaskResult": 267009,
+        "lastTaskResult": 0,
         "nextRunTime": "2026-12-01 07:30:00",
         "command": "pwsh.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\Software Developement\\Gemini\\Solar\\scripts\\daily-sync-and-push.ps1\"",
         "queryError": null,
         "logInfo": {
           "logFile": "daily-sync.log",
-          "updatedAt": "2026-11-30 07:30:09",
-          "summary": "Already up to date.",
+          "updatedAt": "2026-11-30 07:32:13",
+          "summary": "[2026-11-30 07:32:13] Verified live GitHub Pages mobile snapshot is up to date (11/30/2026 12:30:47).",
           "recentSteps": [
-            "[2026-11-30 07:30:06] Starting scheduled 7:30 AM CSV telemetry sync...",
-            "Already up to date."
+            "[2026-11-30 07:32:13] Verified live GitHub Pages mobile snapshot is up to date (11/30/2026 12:30:47)."
           ]
         }
       }
@@ -170,7 +169,7 @@
         "category": "new_records"
       }
     ],
-    "last_checked_at": "2026-11-30T12:30:47.859Z",
+    "last_checked_at": "2026-11-30T21:08:14.488Z",
     "new_sunrun_dates": [],
     "new_nyseg_dates": [],
     "new_bill_files": []
@@ -1934,7 +1933,7 @@
       "temp_min_f": 37,
       "temp_max_f": 56,
       "irradiance_wm2": 462,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 0,
       "irradiance": "Overcast",
       "status": "PENDING_TELEMETRY",
@@ -1969,10 +1968,10 @@
       "m02_export_kwh": 2.096,
       "credit_delta": -23.038,
       "temp_f": 48,
-      "temp_min_f": 40,
+      "temp_min_f": 42,
       "temp_max_f": 53,
       "irradiance_wm2": 241,
-      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
+      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
       "nyseg_hours": 24,
       "irradiance": "Heavy drizzle",
       "status": "RECONCILED",
