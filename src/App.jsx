@@ -68,10 +68,10 @@ const SYNC_STEPS = [
 ];
 
 const TOP_MENU_ITEMS = [
+  { id: 'hourly', label: 'Hourly Usage Report' },
   { id: 'datagrid', label: 'Interval Data Grid' },
   { id: 'distribution', label: 'Energy Distribution' },
   { id: 'charts', label: 'Comparison & Cost' },
-  { id: 'hourly', label: 'Hourly Usage Report' },
   { id: 'bills', label: 'NYSEG Monthly Bills' },
   { id: 'estimator', label: 'Credit forecaster' },
   { id: 'monthly', label: 'Production by month' },
@@ -212,7 +212,7 @@ class AppErrorBoundary extends React.Component {
 
 function HeliosPulsePortalInner() {
   const [darkMode, setDarkMode] = useState(false);
-  const [activeTab, setActiveTab] = useState('datagrid');
+  const [activeTab, setActiveTab] = useState('hourly');
   const [mobileSectionsExpanded, setMobileSectionsExpanded] = useState(true);
   const [spanFilter, setSpanFilter] = useState('yearly'); // 'weekly' | 'monthly' | 'yearly'
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'RECONCILED' | 'SUNRUN_ONLY'
