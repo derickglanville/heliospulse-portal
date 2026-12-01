@@ -1231,7 +1231,9 @@ export default function HourlySeasonalReportTab({
                   )}
                 </div>
                 <p className={`text-xs ${mutedText}`}>
-                  Watch hour-by-hour how SunRun solar, NYSEG grid M01/M02, and DuctlessAire cold-season demand interact across the day.
+                  {loopAllDays
+                    ? `Looping chronologically across all ${validRows.length} reconciled days (${validRows[0]?.date} → ${validRows[validRows.length - 1]?.date}) hour by hour.`
+                    : 'Watch hour-by-hour how SunRun solar, NYSEG grid M01/M02, and DuctlessAire cold-season demand interact across the day.'}
                 </p>
               </div>
 
