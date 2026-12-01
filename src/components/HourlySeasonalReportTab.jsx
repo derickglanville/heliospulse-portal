@@ -1076,11 +1076,12 @@ export default function HourlySeasonalReportTab({
                 <ChevronRight className="w-4 h-4" />
               </button>
               <span
-                className={`px-3 py-1 rounded-full text-xs font-extrabold tracking-wide border shadow-xs ${
-                  darkMode
-                    ? 'bg-[#2563eb] text-white border-[#60a5fa]'
-                    : 'bg-[#1e3a8a] text-white border-[#1e3a8a]'
-                }`}
+                style={{
+                  backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a',
+                  color: '#ffffff',
+                  borderColor: darkMode ? '#93c5fd' : '#1e3a8a',
+                }}
+                className="px-3 py-1 rounded-full text-xs font-extrabold tracking-wide border shadow-xs"
               >
                 {getDayNames(selectedDayDetail.row.date).short}
               </span>
@@ -1189,11 +1190,12 @@ export default function HourlySeasonalReportTab({
 
               <div className="flex flex-wrap items-center gap-1.5">
                 <span
-                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-extrabold tracking-wide border shadow-xs ${
-                    darkMode
-                      ? 'bg-[#2563eb] text-white border-[#60a5fa]'
-                      : 'bg-[#1e3a8a] text-white border-[#1e3a8a]'
-                  }`}
+                  style={{
+                    backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a',
+                    color: '#ffffff',
+                    borderColor: darkMode ? '#93c5fd' : '#1e3a8a',
+                  }}
+                  className="px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-extrabold tracking-wide border shadow-xs"
                 >
                   {getDayNames(selectedDayDetail.row.date).full}
                 </span>
