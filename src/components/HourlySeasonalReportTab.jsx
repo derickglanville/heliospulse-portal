@@ -1292,6 +1292,19 @@ export default function HourlySeasonalReportTab({
                     {winMeta.label}
                   </span>
                 </div>
+                <div
+                  style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)', color: '#1a1917' }}
+                  className="inline-flex items-center gap-2 font-mono font-bold px-3.5 py-1 rounded-full border border-black/10 shadow-xs text-xs"
+                >
+                  <span className="uppercase tracking-wider text-[10px] text-[#5c5953]">Day Totals:</span>
+                  <span className="text-[#dc2626]">
+                    M01 {Number(selectedDayDetail.row.m01_import_kwh || 0).toFixed(1)} kWh
+                  </span>
+                  <span className="text-[#8c877c]">·</span>
+                  <span className="text-[#059669]">
+                    M02 {Number(selectedDayDetail.row.m02_export_kwh || 0).toFixed(1)} kWh
+                  </span>
+                </div>
                 <div className="font-mono font-semibold px-3 py-1 rounded-full bg-white/80 text-[#1a1917]">
                   {selectedDayDetail.row.temp_f != null ? `Temp ${selectedDayDetail.row.temp_f}°F · ` : ''}
                   {selectedDayDetail.row.irradiance || 'Clear'}
