@@ -460,7 +460,7 @@ export default function HourlySeasonalReportTab({
       {/* VIVID HERO HEADER + REPORT EXPORT */}
       <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
         <div className="space-y-2 max-w-3xl">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#e07a16]/15 via-[#2563eb]/15 to-[#059669]/15 text-[#1a1917] dark:text-slate-100 border border-[#e07a16]/30">
+          <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-gradient-to-r from-[#e07a16]/15 via-[#2563eb]/15 to-[#059669]/15 border border-[#e07a16]/30 ${darkMode ? 'text-slate-100' : 'text-[#1a1917]'}`}>
             <BarChart3 className="w-3.5 h-3.5 text-[#e07a16]" />
             <span>NYSEG Smart-Meter Hourly Analytics · {validRows.length} Reconciled Days ({validRows.length * 24} Hours)</span>
           </div>
@@ -469,7 +469,7 @@ export default function HourlySeasonalReportTab({
           </h1>
           <p className={`text-sm sm:text-[15px] leading-relaxed ${mutedText}`}>
             Isolates where every kWh goes across 24-hour cycles—comparing Warm Cooling, Mild October Baseline, and Cold Season Heating to quantify the{' '}
-            <strong className="text-[#2563eb] dark:text-sky-300">DuctlessAire heat-pump</strong> surge and winter solar dip.
+            <strong className={darkMode ? 'text-sky-300' : 'text-[#2563eb]'}>DuctlessAire heat-pump</strong> surge and winter solar dip.
           </p>
         </div>
 
@@ -492,7 +492,7 @@ export default function HourlySeasonalReportTab({
             <Snowflake className="w-4 h-4 text-[#2563eb]" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold font-mono text-[#2563eb] dark:text-sky-300">
+            <span className={`text-2xl font-bold font-mono ${darkMode ? 'text-sky-300' : 'text-[#2563eb]'}`}>
               {cold.avgM01.toFixed(1)} kWh/day
             </span>
             <span className="text-xs font-mono font-semibold text-[#dc2626]">
@@ -794,7 +794,7 @@ export default function HourlySeasonalReportTab({
                         {win.shortLabel}
                       </span>
                     </div>
-                    <div className="text-xs font-mono font-bold text-[#2563eb] dark:text-sky-300">
+                    <div className={`text-xs font-mono font-bold ${darkMode ? 'text-sky-300' : 'text-[#2563eb]'}`}>
                       {coldVal.toFixed(2)} kWh/d ({sharePct.toFixed(0)}% of Cold M01)
                     </div>
                   </div>
@@ -1075,7 +1075,13 @@ export default function HourlySeasonalReportTab({
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
-              <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${calloutBg}`}>
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-extrabold tracking-wide border shadow-xs ${
+                  darkMode
+                    ? 'bg-[#2563eb] text-white border-[#60a5fa]'
+                    : 'bg-[#1e3a8a] text-white border-[#1e3a8a]'
+                }`}
+              >
                 {getDayNames(selectedDayDetail.row.date).short}
               </span>
               <select
@@ -1165,7 +1171,7 @@ export default function HourlySeasonalReportTab({
             <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2563eb]/12 text-[#2563eb] dark:text-sky-300">
+                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2563eb]/12 ${darkMode ? 'text-sky-300' : 'text-[#2563eb]'}`}>
                     <span className={`w-2 h-2 rounded-full ${isPlayingVideo ? 'bg-[#ef4444] animate-pulse' : 'bg-slate-400'}`} />
                     {isPlayingVideo ? 'Playing' : 'Paused'}
                   </span>
@@ -1182,7 +1188,13 @@ export default function HourlySeasonalReportTab({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#2563eb]/12 text-[#1e3a8a] dark:text-sky-200 border border-[#2563eb]/30">
+                <span
+                  className={`px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] font-extrabold tracking-wide border shadow-xs ${
+                    darkMode
+                      ? 'bg-[#2563eb] text-white border-[#60a5fa]'
+                      : 'bg-[#1e3a8a] text-white border-[#1e3a8a]'
+                  }`}
+                >
                   {getDayNames(selectedDayDetail.row.date).full}
                 </span>
                 <button

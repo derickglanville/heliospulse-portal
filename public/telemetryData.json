@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-01T15:56:29.867Z",
+    "generated_at": "2026-12-01T16:15:18.217Z",
     "sync_schedule": "Daily at 7:30 AM America/New_York",
     "location": "Yorktown Heights / Jefferson Valley, NY 10598",
     "sunrun_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv",
@@ -23,7 +23,7 @@
     "cumulative_net_credit_bank_kwh": 1314.253
   },
   "task_scheduler": {
-    "checkedAt": "2026-12-01 10:56:29",
+    "checkedAt": "2026-12-01 11:15:17",
     "action": "status",
     "target": "both",
     "runResults": [],
@@ -169,7 +169,7 @@
         "category": "new_records"
       }
     ],
-    "last_checked_at": "2026-12-01T15:56:29.867Z",
+    "last_checked_at": "2026-12-01T16:15:18.217Z",
     "new_sunrun_dates": [],
     "new_nyseg_dates": [],
     "new_bill_files": []
