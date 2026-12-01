@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-01T15:10:21.837Z",
+    "generated_at": "2026-12-01T15:56:29.867Z",
     "sync_schedule": "Daily at 7:30 AM America/New_York",
     "location": "Yorktown Heights / Jefferson Valley, NY 10598",
     "sunrun_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv",
@@ -23,7 +23,7 @@
     "cumulative_net_credit_bank_kwh": 1314.253
   },
   "task_scheduler": {
-    "checkedAt": "2026-12-01 10:10:20",
+    "checkedAt": "2026-12-01 10:56:29",
     "action": "status",
     "target": "both",
     "runResults": [],
@@ -65,8 +65,7 @@
             "[2026-12-01 06:42:20] Email report sent successfully.",
             "[2026-12-01 06:42:20] Daily load history updated: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\JSON\\Daily_Load_History.json"
           ]
-        },
-        "liveQueryNote": "Exception calling \"ProcessRecord\" with \"1\" argument(s): \"Access to a CIM resource was not available to the client.\""
+        }
       },
       {
         "key": "nyseg",
@@ -86,8 +85,7 @@
           "recentSteps": [
             "[2026-12-01T06:34:48] NYSEG 7:30 AM workflow completed successfully on attempt 1/4"
           ]
-        },
-        "liveQueryNote": "Exception calling \"ProcessRecord\" with \"1\" argument(s): \"Access to a CIM resource was not available to the client.\""
+        }
       },
       {
         "key": "publish",
@@ -107,8 +105,7 @@
           "recentSteps": [
             "[2026-12-01 07:32:44] Verified live GitHub Pages mobile snapshot is up to date (12/01/2026 12:31:10)."
           ]
-        },
-        "liveQueryNote": "Exception calling \"ProcessRecord\" with \"1\" argument(s): \"Access to a CIM resource was not available to the client.\""
+        }
       }
     ]
   },
@@ -129,7 +126,7 @@
   ],
   "notification_status": {
     "recipient": "dglanville@gmail.com",
-    "should_send": false,
+    "should_send": true,
     "unsent_anomaly_count": 0,
     "new_sunrun_count": 0,
     "new_nyseg_count": 0,
@@ -172,7 +169,7 @@
         "category": "new_records"
       }
     ],
-    "last_checked_at": "2026-12-01T15:10:21.837Z",
+    "last_checked_at": "2026-12-01T15:56:29.867Z",
     "new_sunrun_dates": [],
     "new_nyseg_dates": [],
     "new_bill_files": []

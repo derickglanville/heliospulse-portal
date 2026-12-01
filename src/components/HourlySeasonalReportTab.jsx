@@ -34,6 +34,15 @@ const HOUR_LABELS_LONG = Array.from({ length: 24 }, (_, h) => {
   return `${hr12}:00 ${suffix}`;
 });
 
+const WEEKDAYS_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function getDayNames(dateStr) {
+  if (!dateStr) return { full: '', short: '' };
+  const idx = new Date(`${dateStr}T12:00:00Z`).getUTCDay();
+  return { full: WEEKDAYS_FULL[idx] || '', short: WEEKDAYS_SHORT[idx] || '' };
+}
+
 const TIME_WINDOWS = [
   {
     id: 'overnight',
@@ -935,7 +944,7 @@ export default function HourlySeasonalReportTab({
         {hoveredHeatCell && (
           <div className={`px-3.5 py-2 rounded-xl text-xs font-mono flex flex-wrap items-center justify-between gap-2 ${calloutBg}`}>
             <span className="font-bold">
-              {hoveredHeatCell.date} @ {HOUR_LABELS_LONG[hoveredHeatCell.hour]}
+              {hoveredHeatCell.date} ({getDayNames(hoveredHeatCell.date).short}) @ {HOUR_LABELS_LONG[hoveredHeatCell.hour]}
               {hoveredHeatCell.temp != null ? ` (${hoveredHeatCell.temp}°F)` : ''}
             </span>
             <span>
@@ -976,7 +985,7 @@ export default function HourlySeasonalReportTab({
                         darkMode ? 'bg-slate-900 text-slate-100' : 'bg-white text-[#1a1917]'
                       }`}
                     >
-                      {row.date} {row.temp_f != null ? `· ${row.temp_f}°` : ''}
+                      {row.date} ({getDayNames(row.date).short}){row.temp_f != null ? ` · ${row.temp_f}°` : ''}
                     </td>
                     {row.hourly.slice(0, 24).map((pair, h) => {
                       const m01 = Number(pair[0] || 0);
@@ -1016,7 +1025,9 @@ export default function HourlySeasonalReportTab({
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-[#2563eb]" />
               <div>
-                <h3 className="text-base font-bold">Single-Day NYSEG Hourly Drilldown: {selectedDayDetail.row.date}</h3>
+                <h3 className="text-base font-bold">
+                  Single-Day NYSEG Hourly Drilldown: {selectedDayDetail.row.date} ({getDayNames(selectedDayDetail.row.date).full})
+                </h3>
                 <p className={`text-xs ${mutedText}`}>
                   Solar {Number(selectedDayDetail.row.solar_kwh || 0).toFixed(1)} kWh · M01 Import{' '}
                   {Number(selectedDayDetail.row.m01_import_kwh || 0).toFixed(1)} kWh · M02 Export{' '}
@@ -1064,6 +1075,9 @@ export default function HourlySeasonalReportTab({
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
+              <span className={`px-2.5 py-1 rounded-full text-xs font-bold ${calloutBg}`}>
+                {getDayNames(selectedDayDetail.row.date).short}
+              </span>
               <select
                 value={selectedDayDetail.row.date}
                 onChange={(e) => setSelectedDate(e.target.value)}
@@ -1071,7 +1085,7 @@ export default function HourlySeasonalReportTab({
               >
                 {[...validRows].reverse().map((r) => (
                   <option key={r.date} value={r.date}>
-                    {r.date} ({r.temp_f != null ? `${r.temp_f}°F` : 'n/a'} · M01 {Number(r.m01_import_kwh || 0).toFixed(1)} kWh)
+                    {r.date} ({getDayNames(r.date).short} · {r.temp_f != null ? `${r.temp_f}°F` : 'n/a'} · M01 {Number(r.m01_import_kwh || 0).toFixed(1)} kWh)
                   </option>
                 ))}
               </select>
@@ -1156,7 +1170,7 @@ export default function HourlySeasonalReportTab({
                     {isPlayingVideo ? 'Playing' : 'Paused'}
                   </span>
                   <h3 className="text-base sm:text-lg font-bold">
-                    Animated 24-Hour Energy Playback · {selectedDayDetail.row.date}
+                    Animated 24-Hour Energy Playback · {selectedDayDetail.row.date} ({getDayNames(selectedDayDetail.row.date).full})
                   </h3>
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold ${calloutBg}`}>
                     {HOUR_LABELS_LONG[playHour]} ({playHour + 1}/24)
@@ -1168,6 +1182,9 @@ export default function HourlySeasonalReportTab({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
+                <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-[#2563eb]/12 text-[#1e3a8a] dark:text-sky-200 border border-[#2563eb]/30">
+                  {getDayNames(selectedDayDetail.row.date).full}
+                </span>
                 <button
                   type="button"
                   onClick={() => stepSelectedDate(-1)}
@@ -1254,7 +1271,9 @@ export default function HourlySeasonalReportTab({
                   ) : (
                     <Sun className={`w-5 h-5 text-[#e07a16] ${curH.solarEst > 0.3 ? 'animate-spin-slow' : ''}`} />
                   )}
-                  <span className="font-mono text-sm sm:text-base">{HOUR_LABELS_LONG[playHour]}</span>
+                  <span className="font-mono text-sm sm:text-base">
+                    {getDayNames(selectedDayDetail.row.date).full} · {HOUR_LABELS_LONG[playHour]}
+                  </span>
                   <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 text-[#1a1917]">
                     {winMeta.label}
                   </span>
