@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import {
   Flame,
   Snowflake,
   Sun,
+  Moon,
   Clock,
   TrendingUp,
   Download,
@@ -10,6 +11,12 @@ import {
   Thermometer,
   BarChart3,
   Eye,
+  Play,
+  Pause,
+  RotateCcw,
+  ChevronLeft,
+  ChevronRight,
+  Home,
 } from 'lucide-react';
 
 const RATE_PER_KWH = 0.24;
@@ -243,6 +250,26 @@ export default function HourlySeasonalReportTab({
   const [selectedDate, setSelectedDate] = useState(
     validRows[validRows.length - 1]?.date || ''
   );
+  const [playHour, setPlayHour] = useState(8);
+  const [isPlayingVideo, setIsPlayingVideo] = useState(true);
+  const [playSpeed, setPlaySpeed] = useState(1); // 0.5 | 1 | 2
+
+  useEffect(() => {
+    if (!isPlayingVideo) return undefined;
+    const ms = playSpeed === 2 ? 550 : playSpeed === 0.5 ? 1750 : 1050;
+    const timer = setInterval(() => {
+      setPlayHour((h) => (h + 1) % 24);
+    }, ms);
+    return () => clearInterval(timer);
+  }, [isPlayingVideo, playSpeed]);
+
+  const stepSelectedDate = (dir) => {
+    if (!validRows.length) return;
+    const idx = validRows.findIndex((r) => r.date === (selectedDate || validRows[validRows.length - 1]?.date));
+    const cur = idx === -1 ? validRows.length - 1 : idx;
+    const next = Math.max(0, Math.min(validRows.length - 1, cur + dir));
+    setSelectedDate(validRows[next].date);
+  };
 
   const seasonalData = useMemo(() => {
     const out = {};
@@ -985,7 +1012,7 @@ export default function HourlySeasonalReportTab({
       {/* SECTION 4: SINGLE-DAY 24-HOUR INSPECTOR */}
       {selectedDayDetail && (
         <div className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${cardBg}`}>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <div className="flex items-center gap-2">
               <Eye className="w-4 h-4 text-[#2563eb]" />
               <div>
@@ -1000,38 +1027,422 @@ export default function HourlySeasonalReportTab({
               </div>
             </div>
 
-            <select
-              value={selectedDayDetail.row.date}
-              onChange={(e) => setSelectedDate(e.target.value)}
-              className={`px-3 py-1.5 rounded-full border text-xs font-mono font-semibold cursor-pointer ${pillBtnSecondary}`}
-            >
-              {[...validRows].reverse().map((r) => (
-                <option key={r.date} value={r.date}>
-                  {r.date} ({r.temp_f != null ? `${r.temp_f}°F` : 'n/a'} · M01 {Number(r.m01_import_kwh || 0).toFixed(1)} kWh)
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => stepSelectedDate(-1)}
+                disabled={validRows[0]?.date === selectedDayDetail.row.date}
+                title="Previous day"
+                className={`p-1.5 rounded-full border cursor-pointer disabled:opacity-40 ${pillBtnSecondary}`}
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <input
+                type="date"
+                value={selectedDayDetail.row.date}
+                min={validRows[0]?.date || ''}
+                max={validRows[validRows.length - 1]?.date || ''}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (validRows.some((r) => r.date === val)) {
+                    setSelectedDate(val);
+                  } else if (val) {
+                    const nearest = validRows.reduce((best, r) =>
+                      Math.abs(new Date(r.date) - new Date(val)) < Math.abs(new Date(best.date) - new Date(val)) ? r : best
+                    );
+                    if (nearest) setSelectedDate(nearest.date);
+                  }
+                }}
+                className={`px-3 py-1.5 rounded-full border text-xs font-mono font-semibold cursor-pointer ${pillBtnSecondary}`}
+              />
+              <button
+                type="button"
+                onClick={() => stepSelectedDate(1)}
+                disabled={validRows[validRows.length - 1]?.date === selectedDayDetail.row.date}
+                title="Next day"
+                className={`p-1.5 rounded-full border cursor-pointer disabled:opacity-40 ${pillBtnSecondary}`}
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+              <select
+                value={selectedDayDetail.row.date}
+                onChange={(e) => setSelectedDate(e.target.value)}
+                className={`px-3 py-1.5 rounded-full border text-xs font-mono font-semibold cursor-pointer ${pillBtnSecondary}`}
+              >
+                {[...validRows].reverse().map((r) => (
+                  <option key={r.date} value={r.date}>
+                    {r.date} ({r.temp_f != null ? `${r.temp_f}°F` : 'n/a'} · M01 {Number(r.m01_import_kwh || 0).toFixed(1)} kWh)
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
-            {selectedDayDetail.hours.map((hObj) => (
-              <div
-                key={hObj.hour}
-                style={heatCellStyle(hObj.m01, hObj.m02, darkMode)}
-                className="rounded-xl p-2.5 space-y-0.5 text-[11px] font-mono border border-black/10 dark:border-slate-700"
-              >
-                <div className="font-bold flex items-center justify-between">
-                  <span>{HOUR_LABELS_LONG[hObj.hour]}</span>
-                  <span>${(hObj.m01 * RATE_PER_KWH).toFixed(2)}</span>
-                </div>
-                <div>M01: {hObj.m01.toFixed(2)} kWh</div>
-                <div>M02: {hObj.m02.toFixed(2)} kWh</div>
-                <div className="opacity-85">Load: ~{hObj.edcEst.toFixed(2)}</div>
-              </div>
-            ))}
+            {selectedDayDetail.hours.map((hObj) => {
+              const isPlayingHere = hObj.hour === playHour;
+              return (
+                <button
+                  key={hObj.hour}
+                  type="button"
+                  onClick={() => setPlayHour(hObj.hour)}
+                  style={heatCellStyle(hObj.m01, hObj.m02, darkMode)}
+                  className={`text-left rounded-xl p-2.5 space-y-0.5 text-[11px] font-mono border transition cursor-pointer ${
+                    isPlayingHere
+                      ? 'ring-2 ring-[#2563eb] border-[#2563eb] scale-[1.02]'
+                      : 'border-black/10 dark:border-slate-700'
+                  }`}
+                >
+                  <div className="font-bold flex items-center justify-between">
+                    <span>{HOUR_LABELS_LONG[hObj.hour]}</span>
+                    <span>${(hObj.m01 * RATE_PER_KWH).toFixed(2)}</span>
+                  </div>
+                  <div>M01: {hObj.m01.toFixed(2)} kWh</div>
+                  <div>M02: {hObj.m02.toFixed(2)} kWh</div>
+                  <div className="opacity-85">Load: ~{hObj.edcEst.toFixed(2)}</div>
+                </button>
+              );
+            })}
           </div>
         </div>
       )}
+
+      {/* SECTION 5: ANIMATED 24-HOUR DATA PLAYBACK VIDEO */}
+      {selectedDayDetail && (() => {
+        const curH = selectedDayDetail.hours[playHour] || selectedDayDetail.hours[0];
+        const cumHours = selectedDayDetail.hours.slice(0, playHour + 1);
+        const cumSolar = cumHours.reduce((s, x) => s + x.solarEst, 0);
+        const cumM01 = cumHours.reduce((s, x) => s + x.m01, 0);
+        const cumM02 = cumHours.reduce((s, x) => s + x.m02, 0);
+        const cumEdc = cumHours.reduce((s, x) => s + x.edcEst, 0);
+
+        const winMeta = TIME_WINDOWS.find((w) => w.hours.includes(playHour)) || TIME_WINDOWS[0];
+        const mildHourEdc = mild.avgEdcByHour[playHour] || 1.0;
+        const hvacSurge = Math.max(0, curH.edcEst - mildHourEdc);
+        const isColdDay = selectedDayDetail.row.temp_f != null && Number(selectedDayDetail.row.temp_f) <= 55;
+        const isSunrise = playHour >= 6 && playHour <= 8;
+        const isDay = playHour >= 9 && playHour <= 15;
+        const isDusk = playHour >= 16 && playHour <= 19;
+        const isNight = playHour < 6 || playHour >= 20;
+
+        const skyBackdropClass = isNight
+          ? 'from-[#0f172a] via-[#1e1b4b] to-[#1e293b] text-slate-100'
+          : isSunrise
+          ? 'from-[#fef3c7] via-[#fed7aa] to-[#fde68a] text-[#1a1917]'
+          : isDay
+          ? 'from-[#e0f2fe] via-[#fef9c3] to-[#dcfce7] text-[#1a1917]'
+          : 'from-[#ffedd5] via-[#fecdd3] to-[#312e81] text-[#1a1917]';
+
+        const solarToHome = Math.max(0, curH.solarEst - curH.m02);
+        const narration =
+          curH.m02 > curH.m01 + 0.1
+            ? `Solar surplus at ${HOUR_LABELS_LONG[playHour]}: Rooftop array generates ~${curH.solarEst.toFixed(2)} kWh, supplies ${solarToHome.toFixed(2)} kWh to the home, and exports ${curH.m02.toFixed(2)} kWh (+$${(curH.m02 * RATE_PER_KWH).toFixed(2)}) back to NYSEG M02.`
+            : curH.solarEst > 0.15
+            ? `Blended solar + grid hour at ${HOUR_LABELS_LONG[playHour]}: Solar supplies ~${solarToHome.toFixed(2)} kWh while NYSEG M01 adds ${curH.m01.toFixed(2)} kWh ($${(curH.m01 * RATE_PER_KWH).toFixed(2)}) to meet ~${curH.edcEst.toFixed(2)} kWh home load${isColdDay && hvacSurge > 0.35 ? ` (+${hvacSurge.toFixed(2)} kWh cold-weather DuctlessAire surge)` : ''}.`
+            : isColdDay && hvacSurge > 0.35
+            ? `After-dark cold-season heating at ${HOUR_LABELS_LONG[playHour]}: Zero solar; NYSEG M01 imports ${curH.m01.toFixed(2)} kWh ($${(curH.m01 * RATE_PER_KWH).toFixed(2)}), with DuctlessAire heat-pump & evening loads running +${hvacSurge.toFixed(2)} kWh above October mild baseline.`
+            : `Overnight / non-solar draw at ${HOUR_LABELS_LONG[playHour]}: NYSEG M01 delivers ${curH.m01.toFixed(2)} kWh ($${(curH.m01 * RATE_PER_KWH).toFixed(2)}) for household baseload and standby.`;
+
+        const barMax = Math.max(2.5, ...selectedDayDetail.hours.map((x) => Math.max(x.m01, x.m02, x.edcEst)));
+
+        return (
+          <div className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${cardBg}`}>
+            {/* Video Player Header + Synced Date Selector + Controls */}
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#2563eb]/12 text-[#2563eb] dark:text-sky-300">
+                    <span className={`w-2 h-2 rounded-full ${isPlayingVideo ? 'bg-[#ef4444] animate-pulse' : 'bg-slate-400'}`} />
+                    {isPlayingVideo ? 'Playing' : 'Paused'}
+                  </span>
+                  <h3 className="text-base sm:text-lg font-bold">
+                    Animated 24-Hour Energy Playback · {selectedDayDetail.row.date}
+                  </h3>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold ${calloutBg}`}>
+                    {HOUR_LABELS_LONG[playHour]} ({playHour + 1}/24)
+                  </span>
+                </div>
+                <p className={`text-xs ${mutedText}`}>
+                  Watch hour-by-hour how SunRun solar, NYSEG grid M01/M02, and DuctlessAire cold-season demand interact across the day.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => stepSelectedDate(-1)}
+                  disabled={validRows[0]?.date === selectedDayDetail.row.date}
+                  title="Previous day"
+                  className={`p-1.5 rounded-full border cursor-pointer disabled:opacity-40 ${pillBtnSecondary}`}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <input
+                  type="date"
+                  value={selectedDayDetail.row.date}
+                  min={validRows[0]?.date || ''}
+                  max={validRows[validRows.length - 1]?.date || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    if (validRows.some((r) => r.date === val)) {
+                      setSelectedDate(val);
+                    } else if (val) {
+                      const nearest = validRows.reduce((best, r) =>
+                        Math.abs(new Date(r.date) - new Date(val)) < Math.abs(new Date(best.date) - new Date(val)) ? r : best
+                      );
+                      if (nearest) setSelectedDate(nearest.date);
+                    }
+                  }}
+                  aria-label="Select date for animated playback"
+                  className={`px-3 py-1.5 rounded-full border text-xs font-mono font-semibold cursor-pointer ${pillBtnSecondary}`}
+                />
+                <button
+                  type="button"
+                  onClick={() => stepSelectedDate(1)}
+                  disabled={validRows[validRows.length - 1]?.date === selectedDayDetail.row.date}
+                  title="Next day"
+                  className={`p-1.5 rounded-full border cursor-pointer disabled:opacity-40 ${pillBtnSecondary}`}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsPlayingVideo((p) => !p)}
+                  className="px-3.5 py-1.5 rounded-full bg-[#1a1917] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  {isPlayingVideo ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  <span>{isPlayingVideo ? 'Pause' : 'Play'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPlayHour(0);
+                    setIsPlayingVideo(true);
+                  }}
+                  title="Restart from 12:00 AM"
+                  className={`p-1.5 rounded-full border cursor-pointer ${pillBtnSecondary}`}
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+
+                <div className={`inline-flex items-center rounded-full border p-0.5 ${pillBtnSecondary}`}>
+                  {[0.5, 1, 2].map((spd) => (
+                    <button
+                      key={spd}
+                      type="button"
+                      onClick={() => setPlaySpeed(spd)}
+                      className={`px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold cursor-pointer ${
+                        playSpeed === spd ? 'bg-[#1a1917] text-white' : ''
+                      }`}
+                    >
+                      {spd}x
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* ANIMATED SKY + CONDUIT FLOW STAGE */}
+            <div className={`rounded-2xl border p-4 sm:p-6 bg-gradient-to-br transition-colors duration-700 space-y-5 ${skyBackdropClass} border-black/15`}>
+              {/* Top Stage Meta */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 font-bold">
+                  {isNight ? (
+                    <Moon className="w-5 h-5 text-amber-300" />
+                  ) : (
+                    <Sun className={`w-5 h-5 text-[#e07a16] ${curH.solarEst > 0.3 ? 'animate-spin-slow' : ''}`} />
+                  )}
+                  <span className="font-mono text-sm sm:text-base">{HOUR_LABELS_LONG[playHour]}</span>
+                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/80 text-[#1a1917]">
+                    {winMeta.label}
+                  </span>
+                </div>
+                <div className="font-mono font-semibold px-3 py-1 rounded-full bg-white/80 text-[#1a1917]">
+                  {selectedDayDetail.row.temp_f != null ? `Temp ${selectedDayDetail.row.temp_f}°F · ` : ''}
+                  {selectedDayDetail.row.irradiance || 'Clear'}
+                  {selectedDayDetail.row.irradiance_wm2 ? ` (${selectedDayDetail.row.irradiance_wm2} W/m² peak)` : ''}
+                </div>
+              </div>
+
+              {/* 3 Live Animated Nodes Connected by Flowing SVG Conduits */}
+              <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto_1fr] items-center gap-3">
+                {/* Node 1: SunRun Solar */}
+                <div className="rounded-2xl bg-white/92 text-[#1a1917] border border-[#f59e0b]/40 p-4 shadow-sm space-y-1.5 transition-transform duration-300">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#b45309]">SUNRUN ROOFTOP SOLAR</span>
+                    <Sun className={`w-4 h-4 text-[#e07a16] ${curH.solarEst > 0.3 ? 'animate-spin-slow' : 'opacity-40'}`} />
+                  </div>
+                  <div className="text-2xl font-bold font-mono text-[#e07a16]">{curH.solarEst.toFixed(2)} kWh/h</div>
+                  <div className="text-[11px] font-mono text-[#5c5953]">
+                    Cumul: {cumSolar.toFixed(1)} / {Number(selectedDayDetail.row.solar_kwh || 0).toFixed(1)} kWh
+                  </div>
+                </div>
+
+                {/* Conduit 1: Solar -> Home */}
+                <div className="hidden md:flex flex-col items-center justify-center w-20">
+                  <svg width="80" height="32" viewBox="0 0 80 32">
+                    <line x1="4" y1="16" x2="76" y2="16" stroke="rgba(224,122,22,0.22)" strokeWidth="6" strokeLinecap="round" />
+                    {curH.solarEst > 0.05 && (
+                      <line
+                        x1="4"
+                        y1="16"
+                        x2="76"
+                        y2="16"
+                        stroke="#e07a16"
+                        strokeWidth="4"
+                        strokeDasharray="10 8"
+                        strokeLinecap="round"
+                        className="animate-flow-forward"
+                      />
+                    )}
+                  </svg>
+                  <span className="text-[10px] font-mono font-bold bg-white/85 text-[#9a3412] px-1.5 rounded">
+                    {solarToHome > 0.01 ? `${solarToHome.toFixed(2)} kW` : 'Idle'}
+                  </span>
+                </div>
+
+                {/* Node 2: Home + DuctlessAire Heat Pump */}
+                <div className="rounded-2xl bg-white/95 text-[#1a1917] border-2 border-[#2563eb]/45 p-4 shadow-md space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-[#1e3a8a]">HOME &amp; DUCTLESSAIRE</span>
+                    <Home className="w-4 h-4 text-[#2563eb]" />
+                  </div>
+                  <div className="text-2xl font-bold font-mono text-[#1e3a8a]">{curH.edcEst.toFixed(2)} kWh/h</div>
+                  <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono">
+                    <span className="text-[#5c5953]">Cumul: {cumEdc.toFixed(1)} kWh</span>
+                    {isColdDay && hvacSurge > 0.35 && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#fef2f2] text-[#b91c1c] font-bold">
+                        +{hvacSurge.toFixed(2)} Heat Pump
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Conduit 2: Home <-> NYSEG Grid */}
+                <div className="hidden md:flex flex-col items-center justify-center w-24">
+                  <svg width="96" height="32" viewBox="0 0 96 32">
+                    <line
+                      x1="4"
+                      y1="16"
+                      x2="92"
+                      y2="16"
+                      stroke={curH.m02 > curH.m01 ? 'rgba(16,185,129,0.22)' : 'rgba(220,38,38,0.22)'}
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                    />
+                    {curH.m02 > curH.m01 + 0.05 ? (
+                      <line
+                        x1="4"
+                        y1="16"
+                        x2="92"
+                        y2="16"
+                        stroke="#10b981"
+                        strokeWidth="4"
+                        strokeDasharray="10 8"
+                        strokeLinecap="round"
+                        className="animate-flow-forward"
+                      />
+                    ) : curH.m01 > 0.05 ? (
+                      <line
+                        x1="4"
+                        y1="16"
+                        x2="92"
+                        y2="16"
+                        stroke="#dc2626"
+                        strokeWidth="4"
+                        strokeDasharray="10 8"
+                        strokeLinecap="round"
+                        className="animate-flow-reverse"
+                      />
+                    ) : null}
+                  </svg>
+                  <span
+                    className={`text-[10px] font-mono font-bold px-1.5 rounded bg-white/85 ${
+                      curH.m02 > curH.m01 + 0.05 ? 'text-[#047857]' : 'text-[#b91c1c]'
+                    }`}
+                  >
+                    {curH.m02 > curH.m01 + 0.05
+                      ? `Export ${curH.m02.toFixed(2)}`
+                      : `← Import ${curH.m01.toFixed(2)}`}
+                  </span>
+                </div>
+
+                {/* Node 3: NYSEG Smart Meter */}
+                <div className="rounded-2xl bg-white/92 text-[#1a1917] border border-slate-300 p-4 shadow-sm space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-700">NYSEG SMART METER</span>
+                    <Zap className={`w-4 h-4 ${curH.m02 > curH.m01 ? 'text-[#10b981]' : 'text-[#dc2626]'}`} />
+                  </div>
+                  <div className={`text-2xl font-bold font-mono ${curH.m02 > curH.m01 ? 'text-[#059669]' : 'text-[#dc2626]'}`}>
+                    {curH.m02 > curH.m01 ? `+${curH.m02.toFixed(2)} M02` : `${curH.m01.toFixed(2)} M01`}
+                  </div>
+                  <div className="text-[11px] font-mono text-[#5c5953]">
+                    M01 ${ (cumM01 * RATE_PER_KWH).toFixed(2) } · M02 +${ (cumM02 * RATE_PER_KWH).toFixed(2) }
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Narrated Event Caption */}
+              <div className="rounded-xl bg-white/90 text-[#1a1917] px-4 py-2.5 text-xs sm:text-[13px] font-medium leading-relaxed shadow-xs">
+                <strong className="font-bold text-[#2563eb]">Live Data Story: </strong>
+                {narration}
+              </div>
+
+              {/* Synchronized 24-Hour Animated Bar Timeline + Scrubber */}
+              <div className="rounded-xl bg-white/88 text-[#1a1917] p-3 space-y-2">
+                <div className="flex items-end gap-1 h-20">
+                  {selectedDayDetail.hours.map((hObj) => {
+                    const isNow = hObj.hour === playHour;
+                    const isExport = hObj.m02 > hObj.m01 + 0.1;
+                    const val = isExport ? hObj.m02 : hObj.edcEst;
+                    const heightPct = Math.max(8, Math.min(100, (val / barMax) * 100));
+                    return (
+                      <button
+                        key={hObj.hour}
+                        type="button"
+                        onClick={() => setPlayHour(hObj.hour)}
+                        title={`${HOUR_LABELS_LONG[hObj.hour]}: M01 ${hObj.m01.toFixed(2)} | M02 ${hObj.m02.toFixed(2)} | Load ~${hObj.edcEst.toFixed(2)} kWh`}
+                        className={`flex-1 h-full flex flex-col justify-end items-center group cursor-pointer ${
+                          isNow ? 'opacity-100' : 'opacity-70 hover:opacity-95'
+                        }`}
+                      >
+                        <div
+                          className={`w-full rounded-t transition-all duration-200 ${
+                            isNow
+                              ? 'bg-[#2563eb] ring-2 ring-[#1e3a8a]'
+                              : isExport
+                              ? 'bg-[#10b981]'
+                              : hObj.m01 >= 1.8
+                              ? 'bg-[#dc2626]'
+                              : 'bg-[#e07a16]'
+                          }`}
+                          style={{ height: `${heightPct}%` }}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-[10.5px] font-mono font-semibold w-12">12 AM</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={23}
+                    value={playHour}
+                    onChange={(e) => setPlayHour(Number(e.target.value))}
+                    aria-label="Scrub hour of day"
+                    className="flex-1 accent-[#2563eb] cursor-pointer"
+                  />
+                  <span className="text-[10.5px] font-mono font-semibold w-12 text-right">11 PM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

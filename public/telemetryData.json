@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-01T12:31:10.419Z",
+    "generated_at": "2026-12-01T15:10:21.837Z",
     "sync_schedule": "Daily at 7:30 AM America/New_York",
     "location": "Yorktown Heights / Jefferson Valley, NY 10598",
     "sunrun_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv",
@@ -23,7 +23,7 @@
     "cumulative_net_credit_bank_kwh": 1314.253
   },
   "task_scheduler": {
-    "checkedAt": "2026-12-01 07:31:09",
+    "checkedAt": "2026-12-01 10:10:20",
     "action": "status",
     "target": "both",
     "runResults": [],
@@ -65,7 +65,8 @@
             "[2026-12-01 06:42:20] Email report sent successfully.",
             "[2026-12-01 06:42:20] Daily load history updated: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\JSON\\Daily_Load_History.json"
           ]
-        }
+        },
+        "liveQueryNote": "Exception calling \"ProcessRecord\" with \"1\" argument(s): \"Access to a CIM resource was not available to the client.\""
       },
       {
         "key": "nyseg",
@@ -85,28 +86,29 @@
           "recentSteps": [
             "[2026-12-01T06:34:48] NYSEG 7:30 AM workflow completed successfully on attempt 1/4"
           ]
-        }
+        },
+        "liveQueryNote": "Exception calling \"ProcessRecord\" with \"1\" argument(s): \"Access to a CIM resource was not available to the client.\""
       },
       {
         "key": "publish",
         "label": "GitHub Pages Mobile Sync & Push",
         "taskName": "HeliosPulse_Daily_730AM_CSV_Sync",
         "schedule": "Daily at 7:30 AM",
-        "state": "Running",
+        "state": "Ready",
         "lastRunTime": "2026-12-01 07:30:01",
-        "lastTaskResult": 267009,
+        "lastTaskResult": 0,
         "nextRunTime": "2026-12-02 07:30:00",
         "command": "pwsh.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\Software Developement\\Gemini\\Solar\\scripts\\daily-sync-and-push.ps1\"",
         "queryError": null,
         "logInfo": {
           "logFile": "daily-sync.log",
-          "updatedAt": "2026-12-01 07:30:18",
-          "summary": "Already up to date.",
+          "updatedAt": "2026-12-01 07:32:44",
+          "summary": "[2026-12-01 07:32:44] Verified live GitHub Pages mobile snapshot is up to date (12/01/2026 12:31:10).",
           "recentSteps": [
-            "[2026-12-01 07:30:11] Starting scheduled 7:30 AM CSV telemetry sync...",
-            "Already up to date."
+            "[2026-12-01 07:32:44] Verified live GitHub Pages mobile snapshot is up to date (12/01/2026 12:31:10)."
           ]
-        }
+        },
+        "liveQueryNote": "Exception calling \"ProcessRecord\" with \"1\" argument(s): \"Access to a CIM resource was not available to the client.\""
       }
     ]
   },
@@ -127,7 +129,7 @@
   ],
   "notification_status": {
     "recipient": "dglanville@gmail.com",
-    "should_send": true,
+    "should_send": false,
     "unsent_anomaly_count": 0,
     "new_sunrun_count": 0,
     "new_nyseg_count": 0,
@@ -170,7 +172,7 @@
         "category": "new_records"
       }
     ],
-    "last_checked_at": "2026-12-01T12:31:10.420Z",
+    "last_checked_at": "2026-12-01T15:10:21.837Z",
     "new_sunrun_dates": [],
     "new_nyseg_dates": [],
     "new_bill_files": []
@@ -1942,10 +1944,10 @@
       "m02_export_kwh": null,
       "credit_delta": null,
       "temp_f": null,
-      "temp_min_f": 41,
+      "temp_min_f": 36,
       "temp_max_f": 55,
       "irradiance_wm2": 362,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 0,
       "irradiance": "Light rain",
       "status": "PENDING_TELEMETRY",
@@ -1983,7 +1985,7 @@
       "temp_min_f": 40,
       "temp_max_f": 49,
       "irradiance_wm2": 404,
-      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
+      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
       "nyseg_hours": 24,
       "irradiance": "Overcast",
       "status": "RECONCILED",
