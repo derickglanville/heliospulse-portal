@@ -14,6 +14,7 @@ import {
   Play,
   Pause,
   RotateCcw,
+  Repeat,
   ChevronLeft,
   ChevronRight,
   Home,
@@ -261,16 +262,46 @@ export default function HourlySeasonalReportTab({
   );
   const [playHour, setPlayHour] = useState(8);
   const [isPlayingVideo, setIsPlayingVideo] = useState(true);
-  const [playSpeed, setPlaySpeed] = useState(1); // 0.5 | 1 | 2
+  const [playSpeed, setPlaySpeed] = useState(1); // 0.5 | 1 | 2 | 4 | 10
+  const [loopAllDays, setLoopAllDays] = useState(false);
+
+  const toggleLoopAllDays = (enable) => {
+    setLoopAllDays(enable);
+    if (enable && validRows.length > 0) {
+      setSelectedDate(validRows[0].date);
+      setPlayHour(0);
+      setIsPlayingVideo(true);
+    }
+  };
 
   useEffect(() => {
-    if (!isPlayingVideo) return undefined;
-    const ms = playSpeed === 2 ? 550 : playSpeed === 0.5 ? 1750 : 1050;
-    const timer = setInterval(() => {
-      setPlayHour((h) => (h + 1) % 24);
+    if (!isPlayingVideo || !validRows.length) return undefined;
+    const ms =
+      playSpeed === 10
+        ? 95
+        : playSpeed === 4
+        ? 240
+        : playSpeed === 2
+        ? 550
+        : playSpeed === 0.5
+        ? 1750
+        : 1050;
+    const timer = setTimeout(() => {
+      if (!loopAllDays) {
+        setPlayHour((h) => (h + 1) % 24);
+        return;
+      }
+      if (playHour < 23) {
+        setPlayHour(playHour + 1);
+      } else {
+        const curIdx = validRows.findIndex((r) => r.date === selectedDate);
+        const nextIdx = curIdx === -1 || curIdx >= validRows.length - 1 ? 0 : curIdx + 1;
+        setSelectedDate(validRows[nextIdx].date);
+        setPlayHour(0);
+      }
     }, ms);
-    return () => clearInterval(timer);
-  }, [isPlayingVideo, playSpeed]);
+    return () => clearTimeout(timer);
+  }, [isPlayingVideo, playSpeed, loopAllDays, playHour, selectedDate, validRows]);
 
   const stepSelectedDate = (dir) => {
     if (!validRows.length) return;
@@ -1165,6 +1196,10 @@ export default function HourlySeasonalReportTab({
             : `Overnight / non-solar draw at ${HOUR_LABELS_LONG[playHour]}: NYSEG M01 delivers ${curH.m01.toFixed(2)} kWh ($${(curH.m01 * RATE_PER_KWH).toFixed(2)}) for household baseload and standby.`;
 
         const barMax = Math.max(2.5, ...selectedDayDetail.hours.map((x) => Math.max(x.m01, x.m02, x.edcEst)));
+        const selectedDayIdx = Math.max(
+          0,
+          validRows.findIndex((r) => r.date === selectedDayDetail.row.date)
+        );
 
         return (
           <div className={`rounded-2xl border p-5 sm:p-6 space-y-4 ${cardBg}`}>
@@ -1182,6 +1217,18 @@ export default function HourlySeasonalReportTab({
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold ${calloutBg}`}>
                     {HOUR_LABELS_LONG[playHour]} ({playHour + 1}/24)
                   </span>
+                  {loopAllDays && (
+                    <span
+                      style={{
+                        backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a',
+                        color: '#ffffff',
+                      }}
+                      className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold inline-flex items-center gap-1"
+                    >
+                      <Repeat className="w-3 h-3" />
+                      <span>Day {selectedDayIdx + 1}/{validRows.length}</span>
+                    </span>
+                  )}
                 </div>
                 <p className={`text-xs ${mutedText}`}>
                   Watch hour-by-hour how SunRun solar, NYSEG grid M01/M02, and DuctlessAire cold-season demand interact across the day.
@@ -1237,6 +1284,27 @@ export default function HourlySeasonalReportTab({
                   <ChevronRight className="w-4 h-4" />
                 </button>
 
+                <div className={`inline-flex items-center rounded-full border p-0.5 ${pillBtnSecondary}`}>
+                  <button
+                    type="button"
+                    onClick={() => toggleLoopAllDays(false)}
+                    className="px-2.5 py-1 rounded-full text-xs font-semibold cursor-pointer transition"
+                    style={!loopAllDays ? { backgroundColor: '#1a1917', color: '#ffffff' } : undefined}
+                  >
+                    Single Day
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleLoopAllDays(true)}
+                    title={`Loop chronologically from ${validRows[0]?.date || 'start'} to ${validRows[validRows.length - 1]?.date || 'current'}`}
+                    className="px-2.5 py-1 rounded-full text-xs font-semibold inline-flex items-center gap-1 cursor-pointer transition"
+                    style={loopAllDays ? { backgroundColor: '#1e3a8a', color: '#ffffff' } : undefined}
+                  >
+                    <Repeat className="w-3 h-3" />
+                    <span>All Days Loop</span>
+                  </button>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => setIsPlayingVideo((p) => !p)}
@@ -1249,17 +1317,20 @@ export default function HourlySeasonalReportTab({
                 <button
                   type="button"
                   onClick={() => {
+                    if (loopAllDays && validRows.length > 0) {
+                      setSelectedDate(validRows[0].date);
+                    }
                     setPlayHour(0);
                     setIsPlayingVideo(true);
                   }}
-                  title="Restart from 12:00 AM"
+                  title={loopAllDays ? `Restart from first day (${validRows[0]?.date || ''})` : 'Restart from 12:00 AM'}
                   className={`p-1.5 rounded-full border cursor-pointer ${pillBtnSecondary}`}
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                 </button>
 
                 <div className={`inline-flex items-center rounded-full border p-0.5 ${pillBtnSecondary}`}>
-                  {[0.5, 1, 2].map((spd) => (
+                  {[0.5, 1, 2, 4, 10].map((spd) => (
                     <button
                       key={spd}
                       type="button"
@@ -1276,7 +1347,7 @@ export default function HourlySeasonalReportTab({
             </div>
 
             {/* ANIMATED SKY + CONDUIT FLOW STAGE */}
-            <div className={`rounded-2xl border p-4 sm:p-6 bg-gradient-to-br transition-colors duration-700 space-y-5 ${skyBackdropClass} border-black/15`}>
+            <div className={`rounded-2xl border p-4 sm:p-6 bg-gradient-to-br transition-colors ${playSpeed >= 4 ? 'duration-150' : 'duration-700'} space-y-5 ${skyBackdropClass} border-black/15`}>
               {/* Top Stage Meta */}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 font-bold">
@@ -1484,6 +1555,32 @@ export default function HourlySeasonalReportTab({
                   />
                   <span className="text-[10.5px] font-mono font-semibold w-12 text-right">11 PM</span>
                 </div>
+
+                {loopAllDays && validRows.length > 1 && (
+                  <div className="flex items-center gap-3 pt-1 border-t border-black/10">
+                    <span className="text-[10.5px] font-mono font-semibold whitespace-nowrap text-[#1e3a8a]">
+                      {validRows[0]?.date}
+                    </span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={validRows.length - 1}
+                      value={selectedDayIdx}
+                      onChange={(e) => {
+                        const rowTarget = validRows[Number(e.target.value)];
+                        if (rowTarget) {
+                          setSelectedDate(rowTarget.date);
+                          setPlayHour(0);
+                        }
+                      }}
+                      aria-label="Scrub day across entire dataset"
+                      className="flex-1 accent-[#1e3a8a] cursor-pointer"
+                    />
+                    <span className="text-[10.5px] font-mono font-semibold whitespace-nowrap text-[#1e3a8a]">
+                      {validRows[validRows.length - 1]?.date} ({selectedDayIdx + 1}/{validRows.length})
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
