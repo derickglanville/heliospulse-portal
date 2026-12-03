@@ -4939,6 +4939,7 @@ function HeliosPulsePortalInner() {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {(taskSchedulerData?.jobs || []).map((job) => {
                   const isRunning = job.state === 'Running';
+                  const isResultRunning = job.lastTaskResult === 267009;
                   const isUnavailable = job.state === 'Unavailable' || (!job.lastRunTime && job.lastTaskResult === null);
                   const exitOk = job.lastTaskResult === 0;
                   const statePillClass = isRunning
@@ -4982,6 +4983,8 @@ function HeliosPulsePortalInner() {
                             className={`font-mono font-semibold mt-0.5 ${
                               job.lastTaskResult === null || job.lastTaskResult === undefined
                                 ? ''
+                                : isResultRunning
+                                ? 'text-[#b45309]'
                                 : exitOk
                                 ? 'text-[#1f7a4c]'
                                 : 'text-[#b91c1c]'
@@ -4989,6 +4992,8 @@ function HeliosPulsePortalInner() {
                           >
                             {job.lastTaskResult === null || job.lastTaskResult === undefined
                               ? '—'
+                              : isResultRunning
+                              ? '267009 (Running)'
                               : `${job.lastTaskResult} (${exitOk ? 'Succeeded' : 'Error'})`}
                           </div>
                         </div>

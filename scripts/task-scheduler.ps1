@@ -27,7 +27,7 @@ $jobDefs = @(
         key = "publish"
         label = "GitHub Pages Mobile Sync & Push"
         taskName = "HeliosPulse_Daily_730AM_CSV_Sync"
-        schedule = "Daily at 7:30 AM"
+        schedule = "Daily at 7:30 AM (+ 8:35 AM catch-up)"
         logFile = "C:\Software Developement\Gemini\Solar\logs\daily-sync.log"
     }
 )

@@ -15,6 +15,24 @@ try {
     # Pull remote commits first so scheduled push to origin/main never rejects due to non-fast-forward
     git pull --rebase --autostash origin main | Out-String | Add-Content -Path $logFile
 
+    # If PC woke late and SunRun/NYSEG download tasks are still running, wait up to 25m so fresh CSVs are included
+    $upstreamTasks = @("Sunrun Daily Download and Copy", "Solar Energy Tracker - NYSEG Daily Sync")
+    $waitStart = Get-Date
+    while (((Get-Date) - $waitStart).TotalMinutes -lt 25) {
+        $runningUpstream = @()
+        foreach ($tName in $upstreamTasks) {
+            try {
+                $tObj = Get-ScheduledTask -TaskName $tName -ErrorAction SilentlyContinue
+                if ($tObj -and "$($tObj.State)" -eq "Running") {
+                    $runningUpstream += $tName
+                }
+            } catch {}
+        }
+        if ($runningUpstream.Count -eq 0) { break }
+        Add-Content -Path $logFile -Value "[$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')] Waiting for upstream task(s) to finish: $($runningUpstream -join ', ')"
+        Start-Sleep -Seconds 15
+    }
+
     $env:NOTIFY_EMAIL = "1"
     node scripts/sync-csv-data.mjs | Out-String | Add-Content -Path $logFile
 
