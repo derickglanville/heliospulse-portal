@@ -2437,11 +2437,11 @@ function HeliosPulsePortalInner() {
 
                   {/* FRAMED COLUMN 1: SUNRUN POWER */}
                   <th
-                    className={`p-2 text-right font-bold border-t-3 border-x-2 border-[#c25e00] whitespace-nowrap ${
+                    className={`p-2 align-top text-right font-bold border-t-3 border-x-2 border-[#c25e00] whitespace-nowrap ${
                       darkMode ? 'bg-amber-800 text-amber-50' : 'bg-[#fdba74] text-[#1a1917]'
                     }`}
                   >
-                    <div className="flex justify-end mb-1">
+                    <div className="flex justify-end mb-1.5">
                       <select
                         value={colFilterPower}
                         onChange={(e) => setColFilterPower(e.target.value)}
@@ -2452,12 +2452,15 @@ function HeliosPulsePortalInner() {
                         <option value="Low">Low</option>
                       </select>
                     </div>
-                    <div onClick={() => toggleGridSort('solar_kwh')} className="cursor-pointer">
-                      SunRun<br />Power<br />(kWh)
+                    <div
+                      onClick={() => toggleGridSort('solar_kwh')}
+                      className="h-12 flex items-center justify-end leading-tight cursor-pointer"
+                    >
+                      <span>SunRun<br />Power<br />(kWh)</span>
                     </div>
                     <div
                       title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
-                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                      className={`mt-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
                         darkMode ? 'bg-amber-950/90 text-amber-200 border border-amber-400/50' : 'bg-[#7c2d12] text-white'
                       }`}
                     >
@@ -2467,11 +2470,11 @@ function HeliosPulsePortalInner() {
 
                   {/* FRAMED COLUMN 2: DELIVERED / M01 */}
                   <th
-                    className={`p-2 text-right font-bold border-t-3 border-x-2 border-[#475569] whitespace-nowrap ${
+                    className={`p-2 align-top text-right font-bold border-t-3 border-x-2 border-[#475569] whitespace-nowrap ${
                       darkMode ? 'bg-slate-700 text-white' : 'bg-[#cbd5e1] text-[#0f172a]'
                     }`}
                   >
-                    <div className="flex justify-end mb-1">
+                    <div className="flex justify-end mb-1.5">
                       <select
                         value={colFilterM01}
                         onChange={(e) => setColFilterM01(e.target.value)}
@@ -2482,12 +2485,15 @@ function HeliosPulsePortalInner() {
                         <option value="Low">Low</option>
                       </select>
                     </div>
-                    <div onClick={() => toggleGridSort('m01_import_kwh')} className="cursor-pointer">
-                      Delivered /<br />M01
+                    <div
+                      onClick={() => toggleGridSort('m01_import_kwh')}
+                      className="h-12 flex items-center justify-end leading-tight cursor-pointer"
+                    >
+                      <span>Delivered /<br />M01</span>
                     </div>
                     <div
                       title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
-                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                      className={`mt-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
                         darkMode ? 'bg-slate-900 text-slate-100 border border-slate-400/50' : 'bg-[#0f172a] text-white'
                       }`}
                     >
@@ -2504,11 +2510,11 @@ function HeliosPulsePortalInner() {
 
                   {/* FRAMED COLUMN 3: RECEIVED / M02 */}
                   <th
-                    className={`p-2 text-right font-bold border-t-3 border-x-2 border-[#15803d] whitespace-nowrap ${
+                    className={`p-2 align-top text-right font-bold border-t-3 border-x-2 border-[#15803d] whitespace-nowrap ${
                       darkMode ? 'bg-emerald-800 text-emerald-50' : 'bg-[#86efac] text-[#052e16]'
                     }`}
                   >
-                    <div className="flex justify-end mb-1">
+                    <div className="flex justify-end mb-1.5">
                       <select
                         value={colFilterM02}
                         onChange={(e) => setColFilterM02(e.target.value)}
@@ -2519,12 +2525,15 @@ function HeliosPulsePortalInner() {
                         <option value="Low">Low</option>
                       </select>
                     </div>
-                    <div onClick={() => toggleGridSort('m02_export_kwh')} className="cursor-pointer">
-                      Received /<br />M02
+                    <div
+                      onClick={() => toggleGridSort('m02_export_kwh')}
+                      className="h-12 flex items-center justify-end leading-tight cursor-pointer"
+                    >
+                      <span>Received /<br />M02</span>
                     </div>
                     <div
                       title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
-                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                      className={`mt-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
                         darkMode ? 'bg-emerald-950/90 text-emerald-200 border border-emerald-400/50' : 'bg-[#14532d] text-white'
                       }`}
                     >
@@ -2540,8 +2549,8 @@ function HeliosPulsePortalInner() {
                   </th>
 
                   {/* M01 - M02 DIFF (NET) */}
-                  <th className={`p-2 text-right font-bold border-r-2 ${sheetGridBorder} whitespace-nowrap`}>
-                    <div className="flex justify-end mb-1">
+                  <th className={`p-2 align-top text-right font-bold border-r-2 ${sheetGridBorder} whitespace-nowrap`}>
+                    <div className="flex justify-end mb-1.5">
                       <select
                         value={colFilterDiff}
                         onChange={(e) => setColFilterDiff(e.target.value)}
@@ -2552,18 +2561,18 @@ function HeliosPulsePortalInner() {
                         <option value="Neg">- Exp</option>
                       </select>
                     </div>
-                    <div onClick={() => toggleGridSort('m01_m02_diff')} className="cursor-pointer">
+                    <div onClick={() => toggleGridSort('m01_m02_diff')} className="leading-tight cursor-pointer">
                       M01 −<br />M02<br />Diff<br />(Net)
                     </div>
                   </th>
 
                   {/* FRAMED COLUMN 4: EDC */}
                   <th
-                    className={`p-2 text-right font-bold border-t-3 border-x-2 border-[#9a3412] whitespace-nowrap ${
+                    className={`p-2 align-top text-right font-bold border-t-3 border-x-2 border-[#9a3412] whitespace-nowrap ${
                       darkMode ? 'bg-orange-800 text-orange-50' : 'bg-[#fcd34d] text-[#1a1917]'
                     }`}
                   >
-                    <div className="flex justify-end mb-1">
+                    <div className="flex justify-end mb-1.5">
                       <select
                         value={colFilterEdc}
                         onChange={(e) => setColFilterEdc(e.target.value)}
@@ -2574,12 +2583,15 @@ function HeliosPulsePortalInner() {
                         <option value="Low">Low</option>
                       </select>
                     </div>
-                    <div onClick={() => toggleGridSort('edc_kwh')} className="cursor-pointer">
-                      EDC
+                    <div
+                      onClick={() => toggleGridSort('edc_kwh')}
+                      className="h-12 flex items-center justify-end leading-tight cursor-pointer"
+                    >
+                      <span>EDC</span>
                     </div>
                     <div
                       title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
-                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                      className={`mt-1.5 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
                         darkMode ? 'bg-orange-950/90 text-orange-200 border border-orange-400/50' : 'bg-[#7c2d12] text-white'
                       }`}
                     >
