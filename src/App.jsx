@@ -586,6 +586,10 @@ function HeliosPulsePortalInner() {
       m01: Number(m01.toFixed(1)),
       m02: m02.toFixed(1),
       edc: edc.toFixed(1),
+      avgPower: (rowCount > 0 ? power / rowCount : 0).toFixed(1),
+      avgM01: (rowCount > 0 ? m01 / rowCount : 0).toFixed(1),
+      avgM02: (rowCount > 0 ? m02 / rowCount : 0).toFixed(1),
+      avgEdc: (rowCount > 0 ? edc / rowCount : 0).toFixed(1),
       netExport: (netExport < 0 ? '−' : netExport > 0 ? '+' : '') + Math.abs(netExport).toFixed(1),
       costWithSolar: costWithSolar.toFixed(2),
       costWithoutSolar: costWithoutSolar.toFixed(2),
@@ -2263,6 +2267,7 @@ function HeliosPulsePortalInner() {
         >
           <div className={`text-[9.5px] font-semibold uppercase tracking-wider ${mutedText}`}>POWER</div>
           <div className="text-sm font-bold font-mono text-[#e07a16]">{gridSpanKpis.power} kWh</div>
+          <div className={`text-[10px] font-mono font-semibold ${mutedText}`}>Avg {gridSpanKpis.avgPower} /d</div>
         </div>
 
         <div
@@ -2271,7 +2276,7 @@ function HeliosPulsePortalInner() {
               title: 'M01 DELIVERED (Grid Import)',
               badge: `${gridSpanKpis.rowCount} visible rows`,
               formula: 'Σ NYSEG hourly M01 register (grid → home) across visible rows',
-              calculation: `Sum across ${gridSpanKpis.rowCount} rows (${gridSpanKpis.tempCount} temp placeholder${gridSpanKpis.tempCount === 1 ? '' : 's'}) = ${gridSpanKpis.m01Raw.toFixed(3)} kWh → ${gridSpanKpis.m01} kWh`,
+              calculation: `Sum across ${gridSpanKpis.rowCount} rows (${gridSpanKpis.tempCount} temp placeholder${gridSpanKpis.tempCount === 1 ? '' : 's'}) = ${gridSpanKpis.m01Raw.toFixed(3)} kWh → ${gridSpanKpis.m01} kWh (Avg ${gridSpanKpis.avgM01} kWh/day)`,
               source: 'NYSEG_Daily_Usage_Data.csv (hourly Delivered / M01)',
             })
           }
@@ -2280,6 +2285,7 @@ function HeliosPulsePortalInner() {
         >
           <div className={`text-[9.5px] font-semibold uppercase tracking-wider ${mutedText}`}>M01 DELIVERED</div>
           <div className="text-sm font-bold font-mono">{gridSpanKpis.m01} kWh</div>
+          <div className={`text-[10px] font-mono font-semibold ${mutedText}`}>Avg {gridSpanKpis.avgM01} /d</div>
         </div>
 
         <div
@@ -2288,7 +2294,7 @@ function HeliosPulsePortalInner() {
               title: 'M02 RECEIVED (Grid Export)',
               badge: `${gridSpanKpis.rowCount} visible rows`,
               formula: 'Σ NYSEG hourly M02 register (solar surplus → grid) across visible rows',
-              calculation: `Sum across ${gridSpanKpis.rowCount} rows (${gridSpanKpis.tempCount} temp placeholder${gridSpanKpis.tempCount === 1 ? '' : 's'}) = ${gridSpanKpis.m02Raw.toFixed(3)} kWh → ${gridSpanKpis.m02} kWh`,
+              calculation: `Sum across ${gridSpanKpis.rowCount} rows (${gridSpanKpis.tempCount} temp placeholder${gridSpanKpis.tempCount === 1 ? '' : 's'}) = ${gridSpanKpis.m02Raw.toFixed(3)} kWh → ${gridSpanKpis.m02} kWh (Avg ${gridSpanKpis.avgM02} kWh/day)`,
               source: 'NYSEG_Daily_Usage_Data.csv (hourly Received / M02)',
             })
           }
@@ -2297,6 +2303,7 @@ function HeliosPulsePortalInner() {
         >
           <div className={`text-[9.5px] font-semibold uppercase tracking-wider ${mutedText}`}>M02 RECEIVED</div>
           <div className="text-sm font-bold font-mono text-[#1f7a4c]">{gridSpanKpis.m02} kWh</div>
+          <div className={`text-[10px] font-mono font-semibold ${mutedText}`}>Avg {gridSpanKpis.avgM02} /d</div>
         </div>
 
         <div
@@ -2305,7 +2312,7 @@ function HeliosPulsePortalInner() {
               title: 'EDC CONSUMED (Estimated Home Demand)',
               badge: 'Derived Total',
               formula: 'Σ (SunRun Power + M01 Delivered − M02 Received)',
-              calculation: `${gridSpanKpis.powerRaw.toFixed(1)} + ${gridSpanKpis.m01Raw.toFixed(1)} − ${gridSpanKpis.m02Raw.toFixed(1)} = ${gridSpanKpis.edcRaw.toFixed(1)} kWh`,
+              calculation: `${gridSpanKpis.powerRaw.toFixed(1)} + ${gridSpanKpis.m01Raw.toFixed(1)} − ${gridSpanKpis.m02Raw.toFixed(1)} = ${gridSpanKpis.edcRaw.toFixed(1)} kWh (Avg ${gridSpanKpis.avgEdc} kWh/day)`,
               source: 'Combined SunRun production + NYSEG smart-meter registers',
             })
           }
@@ -2314,6 +2321,7 @@ function HeliosPulsePortalInner() {
         >
           <div className={`text-[9.5px] font-semibold uppercase tracking-wider ${mutedText}`}>EDC CONSUMED</div>
           <div className="text-sm font-bold font-mono">{gridSpanKpis.edc} kWh</div>
+          <div className={`text-[10px] font-mono font-semibold ${mutedText}`}>Avg {gridSpanKpis.avgEdc} /d</div>
         </div>
 
         <div
@@ -2447,6 +2455,14 @@ function HeliosPulsePortalInner() {
                     <div onClick={() => toggleGridSort('solar_kwh')} className="cursor-pointer">
                       SunRun<br />Power<br />(kWh)
                     </div>
+                    <div
+                      title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
+                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                        darkMode ? 'bg-amber-950/90 text-amber-200 border border-amber-400/50' : 'bg-[#7c2d12] text-white'
+                      }`}
+                    >
+                      Avg {gridSpanKpis.avgPower}
+                    </div>
                   </th>
 
                   {/* FRAMED COLUMN 2: DELIVERED / M01 */}
@@ -2468,6 +2484,14 @@ function HeliosPulsePortalInner() {
                     </div>
                     <div onClick={() => toggleGridSort('m01_import_kwh')} className="cursor-pointer">
                       Delivered /<br />M01
+                    </div>
+                    <div
+                      title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
+                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                        darkMode ? 'bg-slate-900 text-slate-100 border border-slate-400/50' : 'bg-[#0f172a] text-white'
+                      }`}
+                    >
+                      Avg {gridSpanKpis.avgM01}
                     </div>
                   </th>
 
@@ -2497,6 +2521,14 @@ function HeliosPulsePortalInner() {
                     </div>
                     <div onClick={() => toggleGridSort('m02_export_kwh')} className="cursor-pointer">
                       Received /<br />M02
+                    </div>
+                    <div
+                      title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
+                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                        darkMode ? 'bg-emerald-950/90 text-emerald-200 border border-emerald-400/50' : 'bg-[#14532d] text-white'
+                      }`}
+                    >
+                      Avg {gridSpanKpis.avgM02}
                     </div>
                   </th>
 
@@ -2544,6 +2576,14 @@ function HeliosPulsePortalInner() {
                     </div>
                     <div onClick={() => toggleGridSort('edc_kwh')} className="cursor-pointer">
                       EDC
+                    </div>
+                    <div
+                      title={`Daily average for ${gridSpanKpis.spanLabel} (${gridSpanKpis.rowCount} rows)`}
+                      className={`mt-1 inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${
+                        darkMode ? 'bg-orange-950/90 text-orange-200 border border-orange-400/50' : 'bg-[#7c2d12] text-white'
+                      }`}
+                    >
+                      Avg {gridSpanKpis.avgEdc}
                     </div>
                   </th>
 
