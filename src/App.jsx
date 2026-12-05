@@ -383,7 +383,7 @@ function HeliosPulsePortalInner() {
     };
   }, [creditBankForecastBase, reconciledRowsChrono]);
 
-  // Build the Interval Data Grid dataset (reconciled rows + temporary NYSEG placeholders)
+  // Build the Interval Data Grid dataset (reconciled rows + automatic temporary NYSEG placeholders for overdue missing days)
   const fullIntervalGridRows = useMemo(() => {
     const TEMP_PLACEHOLDER_SOURCES = {
       '2026-10-29': '2026-10-31',
@@ -391,8 +391,50 @@ function HeliosPulsePortalInner() {
       '2026-11-13': '2026-11-12',
     };
     const rowsByDate = new Map(solarRows.map((r) => [r.date, r]));
+    const reconciledSorted = solarRows
+      .filter((r) => r.status === 'RECONCILED')
+      .sort((a, b) => (a.date > b.date ? 1 : -1));
+    const latestReconciledDate = reconciledSorted[reconciledSorted.length - 1]?.date || '';
+    const nyTodayStr = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+    const maxRowDate = solarRows.reduce((m, r) => (r.date > m ? r.date : m), nyTodayStr);
+    const lagRef = new Date(`${maxRowDate > nyTodayStr ? maxRowDate : nyTodayStr}T12:00:00Z`);
+    lagRef.setUTCDate(lagRef.getUTCDate() - 3);
+    const nysegLagCutoffDate = lagRef.toISOString().slice(0, 10);
+
+    const findFallbackDate = (targetDate) => {
+      if (TEMP_PLACEHOLDER_SOURCES[targetDate] && rowsByDate.has(TEMP_PLACEHOLDER_SOURCES[targetDate])) {
+        return TEMP_PLACEHOLDER_SOURCES[targetDate];
+      }
+      if (reconciledSorted.length === 0) return null;
+      const targetMs = new Date(`${targetDate}T12:00:00Z`).getTime();
+      let best = reconciledSorted[0];
+      let bestDiff = Math.abs(new Date(`${best.date}T12:00:00Z`).getTime() - targetMs);
+      for (const candidate of reconciledSorted) {
+        const diff = Math.abs(new Date(`${candidate.date}T12:00:00Z`).getTime() - targetMs);
+        // Prefer strictly smaller distance; on equal distance keep the earlier (prior) day
+        if (diff < bestDiff) {
+          best = candidate;
+          bestDiff = diff;
+        }
+      }
+      return best?.date || null;
+    };
+
+    const tempFallbackByDate = new Map();
+    for (const r of solarRows) {
+      if (r.status === 'RECONCILED') continue;
+      const isOverdueSunrun =
+        r.status === 'SUNRUN_ONLY' &&
+        r.date >= '2026-07-31' &&
+        ((latestReconciledDate && r.date < latestReconciledDate) || r.date < nysegLagCutoffDate);
+      if (Boolean(TEMP_PLACEHOLDER_SOURCES[r.date]) || isOverdueSunrun) {
+        const fb = findFallbackDate(r.date);
+        if (fb) tempFallbackByDate.set(r.date, fb);
+      }
+    }
+
     const candidates = solarRows
-      .filter((r) => r.status === 'RECONCILED' || Boolean(TEMP_PLACEHOLDER_SOURCES[r.date]))
+      .filter((r) => r.status === 'RECONCILED' || tempFallbackByDate.has(r.date))
       .sort((a, b) => (a.date > b.date ? 1 : -1));
 
     const RATE = 0.24;
@@ -401,7 +443,7 @@ function HeliosPulsePortalInner() {
     let runEdc = 0;
 
     const computedChrono = candidates.map((r) => {
-      const fallbackDate = r.status !== 'RECONCILED' ? TEMP_PLACEHOLDER_SOURCES[r.date] : null;
+      const fallbackDate = r.status !== 'RECONCILED' ? tempFallbackByDate.get(r.date) : null;
       const fallbackRow = fallbackDate ? rowsByDate.get(fallbackDate) : null;
       const isTempPlaceholder = Boolean(fallbackDate && fallbackRow);
       const sourceNyseg = isTempPlaceholder ? fallbackRow : r;
@@ -1221,7 +1263,7 @@ function HeliosPulsePortalInner() {
           ...a,
           dates: overdueDates,
           title: `NYSEG hourly intervals missing for ${overdueDates.length} post-export date(s)`,
-          message: `SunRun solar generation was recorded, but NYSEG smart-meter hourly CSV data is missing beyond the normal 3-day lag for: ${overdueDates.join(', ')}.`,
+          message: `SunRun solar generation was recorded, but NYSEG smart-meter hourly CSV data is missing beyond the normal 3-day lag for: ${overdueDates.join(', ')} (temporary display record placed in Interval Data Grid until NYSEG publishes).`,
         };
       })
       .filter(Boolean);
@@ -1255,7 +1297,7 @@ function HeliosPulsePortalInner() {
         code: 'MISSING_NYSEG_INTERVALS',
         severity: 'warning',
         title: `NYSEG hourly intervals missing for ${liveMissingNyseg.length} post-export date(s)`,
-        message: `Missing NYSEG intervals beyond the normal 3-day lag for: ${liveMissingNyseg.join(', ')}.`,
+        message: `Missing NYSEG intervals beyond the normal 3-day lag for: ${liveMissingNyseg.join(', ')} (temporary display record placed in Interval Data Grid until NYSEG publishes).`,
         dates: liveMissingNyseg,
       });
     }
