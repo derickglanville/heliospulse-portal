@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-06T12:30:37.976Z",
+    "generated_at": "2026-12-06T13:35:53.885Z",
     "sync_schedule": "Daily at 7:30 AM America/New_York",
     "location": "Yorktown Heights / Jefferson Valley, NY 10598",
     "sunrun_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv",
@@ -23,7 +23,7 @@
     "cumulative_net_credit_bank_kwh": 1256.995
   },
   "task_scheduler": {
-    "checkedAt": "2026-12-06 07:30:37",
+    "checkedAt": "2026-12-06 08:35:53",
     "action": "status",
     "target": "both",
     "runResults": [],
@@ -93,17 +93,17 @@
         "taskName": "HeliosPulse_Daily_730AM_CSV_Sync",
         "schedule": "Daily at 7:30 AM (+ 8:35 AM catch-up)",
         "state": "Running",
-        "lastRunTime": "2026-12-06 07:30:01",
+        "lastRunTime": "2026-12-06 08:35:01",
         "lastTaskResult": 267009,
-        "nextRunTime": "2026-12-06 08:35:00",
+        "nextRunTime": "2026-12-07 07:30:00",
         "command": "pwsh.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\Software Developement\\Gemini\\Solar\\scripts\\daily-sync-and-push.ps1\"",
         "queryError": null,
         "logInfo": {
           "logFile": "daily-sync.log",
-          "updatedAt": "2026-12-06 07:30:05",
+          "updatedAt": "2026-12-06 08:35:06",
           "summary": "Already up to date.",
           "recentSteps": [
-            "[2026-12-06 07:30:03] Starting scheduled 7:30 AM CSV telemetry sync...",
+            "[2026-12-06 08:35:03] Starting scheduled 7:30 AM CSV telemetry sync...",
             "Already up to date."
           ]
         }
@@ -138,18 +138,10 @@
     "recipient": "dglanville@gmail.com",
     "should_send": true,
     "unsent_anomaly_count": 0,
-    "new_sunrun_count": 1,
-    "new_nyseg_count": 1,
+    "new_sunrun_count": 0,
+    "new_nyseg_count": 0,
     "new_bills_count": 0,
-    "emails_dispatched": [
-      {
-        "sent_at": "2026-12-06T07:30:29",
-        "recipient": "dglanville@gmail.com",
-        "subject": "[HeliosPulse Sync] New Records Added (1 SunRun, 1 NYSEG)",
-        "status": "sent",
-        "category": "new_records"
-      }
-    ],
+    "emails_dispatched": [],
     "recent_email_events": [
       {
         "sent_at": "2026-12-06T07:30:29",
@@ -187,13 +179,9 @@
         "category": "new_records"
       }
     ],
-    "last_checked_at": "2026-12-06T12:30:37.976Z",
-    "new_sunrun_dates": [
-      "2026-12-04"
-    ],
-    "new_nyseg_dates": [
-      "2026-12-03"
-    ],
+    "last_checked_at": "2026-12-06T13:35:53.885Z",
+    "new_sunrun_dates": [],
+    "new_nyseg_dates": [],
     "new_bill_files": []
   },
   "monthly_summaries": [
@@ -1963,10 +1951,10 @@
       "m02_export_kwh": null,
       "credit_delta": null,
       "temp_f": null,
-      "temp_min_f": 44,
+      "temp_min_f": 41,
       "temp_max_f": 64,
       "irradiance_wm2": 412,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 0,
       "irradiance": "Rain",
       "status": "PENDING_TELEMETRY",
@@ -1985,7 +1973,7 @@
       "temp_min_f": 39,
       "temp_max_f": 57,
       "irradiance_wm2": 401,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 0,
       "irradiance": "Overcast",
       "status": "SUNRUN_ONLY",
@@ -2004,7 +1992,7 @@
       "temp_min_f": 29,
       "temp_max_f": 56,
       "irradiance_wm2": 441,
-      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
+      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
       "nyseg_hours": 24,
       "irradiance": "Overcast",
       "status": "RECONCILED",
@@ -2119,10 +2107,10 @@
       "temp_f": 38,
       "temp_min_f": 29,
       "temp_max_f": 48,
-      "irradiance_wm2": 450,
-      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
+      "irradiance_wm2": 448,
+      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
       "nyseg_hours": 24,
-      "irradiance": "Sunny",
+      "irradiance": "Overcast",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
@@ -2834,10 +2822,10 @@
       "temp_f": 34,
       "temp_min_f": 27,
       "temp_max_f": 43,
-      "irradiance_wm2": 464,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_wm2": 467,
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 24,
-      "irradiance": "Overcast",
+      "irradiance": "Cloudy",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
@@ -2950,10 +2938,10 @@
       "temp_f": 40,
       "temp_min_f": 31,
       "temp_max_f": 46,
-      "irradiance_wm2": 495,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_wm2": 496,
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 24,
-      "irradiance": "Clear sky",
+      "irradiance": "Sunny",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
@@ -3064,12 +3052,12 @@
       "m02_export_kwh": 8.157,
       "credit_delta": -13.483,
       "temp_f": 56,
-      "temp_min_f": 44,
+      "temp_min_f": 46,
       "temp_max_f": 66,
-      "irradiance_wm2": 459,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_wm2": 460,
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 24,
-      "irradiance": "Overcast",
+      "irradiance": "Sunny",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
@@ -3181,11 +3169,11 @@
       "credit_delta": -17.706,
       "temp_f": 54,
       "temp_min_f": 45,
-      "temp_max_f": 62,
-      "irradiance_wm2": 420,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "temp_max_f": 61,
+      "irradiance_wm2": 399,
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 24,
-      "irradiance": "Fog",
+      "irradiance": "Cloudy",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
@@ -3299,9 +3287,9 @@
       "temp_min_f": 36,
       "temp_max_f": 64,
       "irradiance_wm2": 478,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 24,
-      "irradiance": "Overcast",
+      "irradiance": "Sunny",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
@@ -3415,9 +3403,9 @@
       "temp_min_f": 37,
       "temp_max_f": 66,
       "irradiance_wm2": 487,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 24,
-      "irradiance": "Overcast",
+      "irradiance": "Sunny",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
@@ -3531,9 +3519,9 @@
       "temp_min_f": 31,
       "temp_max_f": 63,
       "irradiance_wm2": 504,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 24,
-      "irradiance": "Overcast",
+      "irradiance": "Sunny",
       "status": "RECONCILED",
       "note": "",
       "hourly": [
