@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-08T13:35:27.821Z",
+    "generated_at": "2026-12-08T17:12:04.907Z",
     "sync_schedule": "Daily at 7:30 AM America/New_York",
     "location": "Yorktown Heights / Jefferson Valley, NY 10598",
     "sunrun_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv",
@@ -23,7 +23,7 @@
     "cumulative_net_credit_bank_kwh": 1248.471
   },
   "task_scheduler": {
-    "checkedAt": "2026-12-08 08:35:27",
+    "checkedAt": "2026-12-08 12:12:04",
     "action": "status",
     "target": "both",
     "runResults": [],
@@ -92,19 +92,18 @@
         "label": "GitHub Pages Mobile Sync & Push",
         "taskName": "HeliosPulse_Daily_730AM_CSV_Sync",
         "schedule": "Daily at 7:30 AM (+ 8:35 AM catch-up)",
-        "state": "Running",
+        "state": "Ready",
         "lastRunTime": "2026-12-08 08:35:01",
-        "lastTaskResult": 267009,
+        "lastTaskResult": 0,
         "nextRunTime": "2026-12-09 07:30:00",
         "command": "pwsh.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\Software Developement\\Gemini\\Solar\\scripts\\daily-sync-and-push.ps1\"",
         "queryError": null,
         "logInfo": {
           "logFile": "daily-sync.log",
-          "updatedAt": "2026-12-08 08:35:03",
-          "summary": "Already up to date.",
+          "updatedAt": "2026-12-08 08:36:46",
+          "summary": "[2026-12-08 08:36:46] Verified live GitHub Pages mobile snapshot is up to date (12/08/2026 13:35:27).",
           "recentSteps": [
-            "[2026-12-08 08:35:02] Starting scheduled 7:30 AM CSV telemetry sync...",
-            "Already up to date."
+            "[2026-12-08 08:36:46] Verified live GitHub Pages mobile snapshot is up to date (12/08/2026 13:35:27)."
           ]
         }
       }
@@ -136,11 +135,11 @@
   ],
   "notification_status": {
     "recipient": "dglanville@gmail.com",
-    "should_send": true,
+    "should_send": false,
     "unsent_anomaly_count": 0,
     "new_sunrun_count": 0,
     "new_nyseg_count": 0,
-    "new_bills_count": 0,
+    "new_bills_count": 1,
     "emails_dispatched": [],
     "recent_email_events": [
       {
@@ -179,10 +178,12 @@
         "category": "anomaly_alert"
       }
     ],
-    "last_checked_at": "2026-12-08T13:35:27.821Z",
+    "last_checked_at": "2026-12-08T17:12:04.907Z",
     "new_sunrun_dates": [],
     "new_nyseg_dates": [],
-    "new_bill_files": []
+    "new_bill_files": [
+      "NYSEG_12-08-2026.pdf"
+    ]
   },
   "monthly_summaries": [
     {
@@ -254,20 +255,20 @@
   ],
   "credit_bank_forecast": {
     "available": true,
-    "official_credit_kwh": 2210,
-    "official_statement_date": "2026-11-05",
-    "official_period_end": "2026-11-03",
+    "official_credit_kwh": 1755,
+    "official_statement_date": "2026-12-08",
+    "official_period_end": "2026-12-04",
     "interval_file_end": "2026-12-05",
-    "unbilled_m01_kwh": 726.3850000000002,
-    "unbilled_m02_kwh": 278.864,
-    "unbilled_net_credit_kwh": -447.52100000000024,
-    "opening_projected_kwh": 1762.4789999999998,
-    "estimated_rate_per_kwh": 0.0997025171624714,
+    "unbilled_m01_kwh": 17.040000000000003,
+    "unbilled_m02_kwh": 12.251999999999999,
+    "unbilled_net_credit_kwh": -4.788000000000004,
+    "opening_projected_kwh": 1750.212,
+    "estimated_rate_per_kwh": 0.059766803840877916,
     "billing_estimate_basis": {
       "statement_count": 3,
-      "delivery_rate_per_kwh": 0.08480689655172413,
+      "delivery_rate_per_kwh": 0.07403371462974112,
       "supply_rate_per_kwh": 0,
-      "taxes_rate_per_kwh": 0.005337931034482758,
+      "taxes_rate_per_kwh": 0.004659843467790488,
       "recurring_fee": 0.9499999999999998,
       "minimum_monthly_amount_due": 43.57,
       "note": "Based on the latest distinct NYSEG billing periods. The observed post-solar minimum is retained each month; the estimate excludes prior balances, payment plans, and NYSEG statement adjustments."
@@ -285,7 +286,7 @@
         "predicted_m02_kwh": 180.26115155961202,
         "net_usage_kwh": 523.3194943882141,
         "credit_applied_kwh": 523.3194943882141,
-        "ending_credit_kwh": 1239.1595056117858,
+        "ending_credit_kwh": 1226.892505611786,
         "credit_bank_change_kwh": -523.319494388214,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -295,8 +296,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 995.6624953516642,
-        "optimistic_ending_credit_kwh": 1371.0245666729643
+        "conservative_ending_credit_kwh": 983.3954953516644,
+        "optimistic_ending_credit_kwh": 1358.7575666729645
       },
       {
         "month": "February 2027",
@@ -309,7 +310,7 @@
         "predicted_m02_kwh": 331.3636527717467,
         "net_usage_kwh": 242.6396257348418,
         "credit_applied_kwh": 242.6396257348418,
-        "ending_credit_kwh": 996.5198798769441,
+        "ending_credit_kwh": 984.2528798769442,
         "credit_bank_change_kwh": -242.63962573484173,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -319,8 +320,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 495.0099977652233,
-        "optimistic_ending_credit_kwh": 1268.6780717194772
+        "conservative_ending_credit_kwh": 482.7429977652235,
+        "optimistic_ending_credit_kwh": 1256.4110717194774
       },
       {
         "month": "March 2027",
@@ -333,7 +334,7 @@
         "predicted_m02_kwh": 715.2413542512703,
         "net_usage_kwh": -176.35351613551882,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 1172.8733960124628,
+        "ending_credit_kwh": 1160.606396012463,
         "credit_bank_change_kwh": 176.3535161355187,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -343,8 +344,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 320.33936174634897,
-        "optimistic_ending_credit_kwh": 1636.819949968548
+        "conservative_ending_credit_kwh": 308.07236174634915,
+        "optimistic_ending_credit_kwh": 1624.552949968548
       },
       {
         "month": "April 2027",
@@ -357,7 +358,7 @@
         "predicted_m02_kwh": 1118.2299338871799,
         "net_usage_kwh": -688.7513841934303,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 1861.624780205893,
+        "ending_credit_kwh": 1849.3577802058933,
         "credit_bank_change_kwh": 688.7513841934303,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -367,8 +368,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 595.7363491236715,
-        "optimistic_ending_credit_kwh": 2552.289644032934
+        "conservative_ending_credit_kwh": 583.4693491236717,
+        "optimistic_ending_credit_kwh": 2540.0226440329343
       },
       {
         "month": "May 2027",
@@ -381,7 +382,7 @@
         "predicted_m02_kwh": 1555.713570142499,
         "net_usage_kwh": -1197.207086933734,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 3058.8318671396273,
+        "ending_credit_kwh": 3046.5648671396275,
         "credit_bank_change_kwh": 1197.2070869337342,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -391,8 +392,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 1296.8350411593333,
-        "optimistic_ending_credit_kwh": 4022.2780501600414
+        "conservative_ending_credit_kwh": 1284.5680411593335,
+        "optimistic_ending_credit_kwh": 4010.0110501600416
       },
       {
         "month": "June 2027",
@@ -405,7 +406,7 @@
         "predicted_m02_kwh": 1581.8721214506736,
         "net_usage_kwh": -1250.2444097571251,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 4309.0762768967525,
+        "ending_credit_kwh": 4296.809276896753,
         "credit_bank_change_kwh": 1250.2444097571251,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -415,8 +416,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2014.6800491763047,
-        "optimistic_ending_credit_kwh": 5565.195305247718
+        "conservative_ending_credit_kwh": 2002.4130491763049,
+        "optimistic_ending_credit_kwh": 5552.9283052477185
       },
       {
         "month": "July 2027",
@@ -429,7 +430,7 @@
         "predicted_m02_kwh": 1394.9700240072762,
         "net_usage_kwh": -1052.2880552572763,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 5361.3643321540285,
+        "ending_credit_kwh": 5349.097332154029,
         "credit_bank_change_kwh": 1052.288055257276,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -439,8 +440,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2502.210079987271,
-        "optimistic_ending_credit_kwh": 6927.446443030723
+        "conservative_ending_credit_kwh": 2489.943079987271,
+        "optimistic_ending_credit_kwh": 6915.179443030723
       },
       {
         "month": "August 2027",
@@ -453,7 +454,7 @@
         "predicted_m02_kwh": 1184.7308675433403,
         "net_usage_kwh": -799.6407548465297,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 6161.005087000558,
+        "ending_credit_kwh": 6148.738087000558,
         "credit_bank_change_kwh": 799.6407548465295,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -463,8 +464,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2805.667558961425,
-        "optimistic_ending_credit_kwh": 7999.186513361905
+        "conservative_ending_credit_kwh": 2793.4005589614253,
+        "optimistic_ending_credit_kwh": 7986.919513361905
       },
       {
         "month": "September 2027",
@@ -477,7 +478,7 @@
         "predicted_m02_kwh": 1009.7678979185127,
         "net_usage_kwh": -597.4958888124008,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 6758.500975812959,
+        "ending_credit_kwh": 6746.233975812959,
         "credit_bank_change_kwh": 597.4958888124011,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -487,8 +488,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 3031.1830401263037,
-        "optimistic_ending_credit_kwh": 8800.66716250716
+        "conservative_ending_credit_kwh": 3018.916040126304,
+        "optimistic_ending_credit_kwh": 8788.40016250716
       },
       {
         "month": "October 2027",
@@ -501,7 +502,7 @@
         "predicted_m02_kwh": 649.266942137203,
         "net_usage_kwh": -128.40844439726584,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 6886.909420210225,
+        "ending_credit_kwh": 6874.642420210225,
         "credit_bank_change_kwh": 128.40844439726607,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -511,8 +512,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2842.977045282061,
-        "optimistic_ending_credit_kwh": 9102.007861844151
+        "conservative_ending_credit_kwh": 2830.7100452820614,
+        "optimistic_ending_credit_kwh": 9089.740861844151
       },
       {
         "month": "November 2027",
@@ -525,7 +526,7 @@
         "predicted_m02_kwh": 285.9979402567063,
         "net_usage_kwh": 309.803908902071,
         "credit_applied_kwh": 309.803908902071,
-        "ending_credit_kwh": 6577.105511308154,
+        "ending_credit_kwh": 6564.838511308154,
         "credit_bank_change_kwh": -309.80390890207127,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -535,8 +536,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2287.084692321073,
-        "optimistic_ending_credit_kwh": 8925.870733503487
+        "conservative_ending_credit_kwh": 2274.817692321073,
+        "optimistic_ending_credit_kwh": 8913.603733503487
       },
       {
         "month": "December 2027",
@@ -549,7 +550,7 @@
         "predicted_m02_kwh": 158.69396133254216,
         "net_usage_kwh": 541.8273992511351,
         "credit_applied_kwh": 541.8273992511351,
-        "ending_credit_kwh": 6035.278112057019,
+        "ending_credit_kwh": 6023.011112057019,
         "credit_bank_change_kwh": -541.8273992511349,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -559,8 +560,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 1514.2987056851416,
-        "optimistic_ending_credit_kwh": 8509.035604827239
+        "conservative_ending_credit_kwh": 1502.0317056851418,
+        "optimistic_ending_credit_kwh": 8496.768604827239
       }
     ],
     "confidence": "Limited winter history — medium confidence for the next 90 days; lower beyond that.",
@@ -581,8 +582,8 @@
       "note": "The 11,141 kWh Sunrun production guarantee is a reference, not a hard cap. The forecast is calibrated to measured 2026 production and should be reconciled as a full year of data becomes available."
     },
     "reconciliation": {
-      "official_balance_date": "2026-11-05",
-      "official_balance_kwh": 2210,
+      "official_balance_date": "2026-12-08",
+      "official_balance_kwh": 1755,
       "actual_interval_through": "2026-12-05",
       "forecast_start": "2027-01-01",
       "annual_settlement_status": "No NYSEG annual settlement, expiration, or conversion rule is configured. The forecast preserves kWh credits until an official statement or confirmed tariff rule changes them."
@@ -598,10 +599,41 @@
   "more_bills": {
     "source_folder": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\NYSEG Bill\\Bills\\More Bills",
     "scanned_at": "2026-12-08",
-    "total_pdf_files": 19,
-    "unique_bill_count": 19,
-    "authoritative_count": 17,
+    "total_pdf_files": 20,
+    "unique_bill_count": 20,
+    "authoritative_count": 18,
     "bills": [
+      {
+        "statement_date": "2026-12-08",
+        "billing_start_date": "2026-11-04",
+        "billing_end_date": "2026-12-04",
+        "days_in_period": 31,
+        "imported_kwh": 729,
+        "smart_meter_import_kwh": 729,
+        "exported_kwh": 274,
+        "delivery_charges": 40.99,
+        "supply_charges": 0,
+        "taxes": 2.58,
+        "miscellaneous_charges": 0.95,
+        "total_energy_charges": 43.57,
+        "amount_due": 54.52,
+        "budget_billing_amount": 0,
+        "payment_agreement_amount": 10,
+        "balance_forward": 0,
+        "total_adjustments": 0,
+        "supply_rate_per_kwh": 0,
+        "meter_note": "Automatically extracted from the saved NYSEG PDF. Review the source bill if a corrected statement changes the period.",
+        "ingestion_source": "PDF extraction",
+        "prior_excess_generation_kwh": 2210,
+        "credited_usage_kwh": 729,
+        "remaining_excess_generation_kwh": 1755,
+        "file_name": "NYSEG_12-08-2026.pdf",
+        "file_modified_at": 1796749576.1147854,
+        "is_authoritative": true,
+        "superseded_by": null,
+        "net_grid_kwh": -455,
+        "one_line_summary": "Cost: $43.57 ($40.99 del + $0.00 sup + $2.58 tax)  |  Credit: 729 kWh offset from 274 kWh M02 export -> 1,755 kWh bank (-455 kWh)"
+      },
       {
         "statement_date": "2026-11-05",
         "billing_start_date": "2026-10-07",
@@ -1195,30 +1227,53 @@
         "remaining_kwh": 2210,
         "net_change_kwh": 154,
         "estimated_value": 530.4
+      },
+      {
+        "statement_date": "2026-12-08",
+        "billing_start_date": "2026-11-04",
+        "billing_end_date": "2026-12-04",
+        "period_label": "2026-11-04 to 2026-12-04",
+        "prior_kwh": 2210,
+        "exported_kwh": 274,
+        "credited_used_kwh": 729,
+        "remaining_kwh": 1755,
+        "net_change_kwh": -455,
+        "estimated_value": 421.2
       }
     ],
-    "current_credit_bank_kwh": 2210,
+    "current_credit_bank_kwh": 1755,
     "next_bill_projection": {
-      "billing_start_date": "2026-11-04",
-      "billing_end_date": "2026-12-03",
+      "billing_start_date": "2026-12-05",
+      "billing_end_date": "2027-01-03",
       "days_in_period": 30,
       "measured_through_date": "2026-12-05",
-      "measured_days": 32,
-      "remaining_forecast_days": 0,
-      "measured_m01_kwh": 726.4,
-      "measured_m02_kwh": 278.9,
-      "projected_m01_kwh": 726.4,
-      "projected_m02_kwh": 278.9,
-      "projected_net_import_kwh": 447.5,
+      "measured_days": 1,
+      "remaining_forecast_days": 29,
+      "measured_m01_kwh": 17,
+      "measured_m02_kwh": 12.3,
+      "projected_m01_kwh": 675.2,
+      "projected_m02_kwh": 180.9,
+      "projected_net_import_kwh": 494.3,
       "projected_energy_charge": 43.57,
       "minimum_charge_floor": 43.57,
       "chargeable_kwh": 0,
-      "credit_bank_before_kwh": 2210,
-      "credit_bank_after_kwh": 1762.5,
-      "credit_bank_delta_kwh": -447.5,
-      "summary": "Projected bill (2026-11-04 to 2026-12-03): $43.57 energy charge • Bank shifts 2,210 -> 1,762 kWh (-447.5 kWh)"
+      "credit_bank_before_kwh": 1755,
+      "credit_bank_after_kwh": 1260.7,
+      "credit_bank_delta_kwh": -494.3,
+      "summary": "Projected bill (2026-12-05 to 2027-01-03): $43.57 energy charge • Bank shifts 1,755 -> 1,261 kWh (-494.3 kWh)"
     },
     "historical_usage_analysis": [
+      {
+        "month_label": "December 2026",
+        "billing_start_date": "2026-11-04",
+        "billing_end_date": "2026-12-04",
+        "usage_kwh": 729,
+        "charges": 43.57,
+        "imported": true,
+        "source_name": "NYSEG_12-08-2026.pdf",
+        "usage_display": "729 kWh imported",
+        "billing_period_display": "Billing period: 2026-11-04 to 2026-12-04"
+      },
       {
         "month_label": "November 2026",
         "billing_start_date": "2026-10-07",
@@ -1364,12 +1419,12 @@
     ]
   },
   "bill_summary": {
-    "file_count": 6,
-    "period_count": 5,
+    "file_count": 7,
+    "period_count": 6,
     "totals": {
-      "energy_charges": 397.06,
-      "imported_kwh": 2378,
-      "exported_kwh": 4051
+      "energy_charges": 440.63,
+      "imported_kwh": 3107,
+      "exported_kwh": 4325
     },
     "cost_change": {
       "period": "2026-08-06 to 2026-09-03",
@@ -1379,17 +1434,17 @@
       "savings_percent": 64.07190566504494
     },
     "credit_bank": {
-      "prior_kwh": 2056,
-      "current_generation_kwh": 591,
-      "remaining_kwh": 2210,
-      "estimated_value": 530.4,
+      "prior_kwh": 2210,
+      "current_generation_kwh": 274,
+      "remaining_kwh": 1755,
+      "estimated_value": 421.2,
       "valuation_rate": 0.24,
-      "billed_use_offset_kwh": 437,
-      "expected_remaining_without_adjustments_kwh": 2210,
+      "billed_use_offset_kwh": 729,
+      "expected_remaining_without_adjustments_kwh": 1755,
       "unitemized_adjustment_kwh": 0,
-      "latest_period_net_export_kwh": 154,
+      "latest_period_net_export_kwh": -455,
       "exports_without_itemized_bank_kwh": 1025,
-      "statement_date": "2026-11-05",
+      "statement_date": "2026-12-08",
       "note": "Automatically extracted from the saved NYSEG PDF. Review the source bill if a corrected statement changes the period.",
       "history": [
         {
@@ -1430,17 +1485,30 @@
           "days_in_period": 28,
           "net_change_kwh": 154,
           "average_daily_change_kwh": 5.5
+        },
+        {
+          "statement_date": "2026-12-08",
+          "billing_start_date": "2026-11-04",
+          "billing_end_date": "2026-12-04",
+          "prior_kwh": 2210,
+          "generated_kwh": 274,
+          "used_kwh": 729,
+          "remaining_kwh": 1755,
+          "estimated_value": 421.2,
+          "days_in_period": 31,
+          "net_change_kwh": -455,
+          "average_daily_change_kwh": -14.67741935483871
         }
       ]
     },
     "latest": {
-      "statement_date": "2026-11-05",
-      "billing_start_date": "2026-10-07",
-      "billing_end_date": "2026-11-03",
-      "days_in_period": 28,
-      "imported_kwh": 437,
-      "smart_meter_import_kwh": 437,
-      "exported_kwh": 591,
+      "statement_date": "2026-12-08",
+      "billing_start_date": "2026-11-04",
+      "billing_end_date": "2026-12-04",
+      "days_in_period": 31,
+      "imported_kwh": 729,
+      "smart_meter_import_kwh": 729,
+      "exported_kwh": 274,
       "delivery_charges": 40.99,
       "supply_charges": 0,
       "taxes": 2.58,
@@ -1454,43 +1522,43 @@
       "supply_rate_per_kwh": 0,
       "meter_note": "Automatically extracted from the saved NYSEG PDF. Review the source bill if a corrected statement changes the period.",
       "ingestion_source": "PDF extraction",
-      "prior_excess_generation_kwh": 2056,
-      "credited_usage_kwh": 437,
-      "remaining_excess_generation_kwh": 2210,
-      "display_name": "10_07_26 - 11_03_26.pdf",
-      "source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\NYSEG Bill\\Bills\\10_07_26 - 11_03_26.pdf",
-      "current_usage_kwh": 437,
-      "average_daily_use_kwh": 15.607142857142858,
-      "effective_energy_rate": 0.0997025171624714,
-      "net_grid_kwh": -154,
-      "net_direction": "Net export",
-      "grid_import_tooltip": "NYSEG billed 437 kWh from smart-meter Register 01 (M01) for this period.",
-      "solar_export_tooltip": "NYSEG recorded 591 kWh sent to the grid on smart-meter Register 02 (M02) for this billing period.",
+      "prior_excess_generation_kwh": 2210,
+      "credited_usage_kwh": 729,
+      "remaining_excess_generation_kwh": 1755,
+      "display_name": "NYSEG_12-08-2026.pdf",
+      "source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\NYSEG Bill\\Bills\\NYSEG_12-08-2026.pdf",
+      "current_usage_kwh": 729,
+      "average_daily_use_kwh": 23.516129032258064,
+      "effective_energy_rate": 0.059766803840877916,
+      "net_grid_kwh": 455,
+      "net_direction": "Net import",
+      "grid_import_tooltip": "NYSEG billed 729 kWh from smart-meter Register 01 (M01) for this period.",
+      "solar_export_tooltip": "NYSEG recorded 274 kWh sent to the grid on smart-meter Register 02 (M02) for this billing period.",
       "carry_over_balance": 0,
       "new_bill_charges": 54.52,
       "new_bill_charges_tooltip": "Current bill charges after the carry-over balance:\nEnergy charges: $43.57\nMiscellaneous charges: $0.95\nPayment agreement: $10.00\nBudget billing: $0.00\nAdjustments: $0.00\n---\nStatement components: $54.52\nAmount due - carry-over balance: $54.52 - $0.00 = $54.52",
       "carry_over_balance_tooltip": "Balance carried from the prior statement: $0.00. It is separate from the charges created in this billing period.",
       "amount_due_tooltip": "Amount due: $54.52\nCarry-over balance: $0.00\nNew bill charges: $54.52\nCalculation: $0.00 + $54.52 = $54.52",
-      "energy_charges_tooltip": "NYSEG energy-charge breakdown:\nDelivery charges: $40.99\nSupply charges: $0.00\nTaxes and surcharges: $2.58\n---\nEnergy charges total: $43.57\nNot included - miscellaneous charges: $0.95\nNot included - budget billing and payment-plan amounts.\n\nSolar meter effect on this statement:\nM01 grid import: 437 kWh\nM02 solar export: 591 kWh\nM02 - M01 net meter flow: +154 kWh\n---\nNYSEG applied 437 kWh of prior solar excess against billed M01 use.\nSupply charges after that offset: $0.00\nDelivery charges, taxes, and fixed charges still apply.",
-      "credit_treatment_tooltip": "NYSEG applied 437 kWh against billed use. The bill shows 2,056 kWh prior excess + 591 kWh current M02 generation - 437 kWh current use = 2,210 kWh remaining."
+      "energy_charges_tooltip": "NYSEG energy-charge breakdown:\nDelivery charges: $40.99\nSupply charges: $0.00\nTaxes and surcharges: $2.58\n---\nEnergy charges total: $43.57\nNot included - miscellaneous charges: $0.95\nNot included - budget billing and payment-plan amounts.\n\nSolar meter effect on this statement:\nM01 grid import: 729 kWh\nM02 solar export: 274 kWh\nM02 - M01 net meter flow: -455 kWh\n---\nNYSEG applied 729 kWh of prior solar excess against billed M01 use.\nSupply charges after that offset: $0.00\nDelivery charges, taxes, and fixed charges still apply.",
+      "credit_treatment_tooltip": "NYSEG applied 729 kWh against billed use. The bill shows 2,210 kWh prior excess + 274 kWh current M02 generation - 729 kWh current use = 1,755 kWh remaining."
     },
     "next_bill_estimate": {
       "available": true,
-      "period_start": "2026-11-04",
+      "period_start": "2026-12-05",
       "period_end": "2026-12-05",
-      "days": 31,
-      "imported_kwh": 726.3850000000002,
-      "exported_kwh": 278.864,
-      "net_export_kwh": -447.52100000000024,
-      "solar_adjusted_rate": 0.0997025171624714,
-      "projected_energy_charges": 72.4224129290618,
-      "projected_new_charges": 73.37241292906181,
-      "expected_prior_credit_bank_kwh": 2210,
+      "days": 1,
+      "imported_kwh": 17.040000000000003,
+      "exported_kwh": 12.251999999999999,
+      "net_export_kwh": -4.788000000000004,
+      "solar_adjusted_rate": 0.059766803840877916,
+      "projected_energy_charges": 1.0184263374485598,
+      "projected_new_charges": 1.9684263374485598,
+      "expected_prior_credit_bank_kwh": 1755,
       "current_net_export_kwh": 0,
-      "projected_credit_bank_kwh": 2210,
-      "posted_credit_bank_kwh": 2210,
+      "projected_credit_bank_kwh": 1755,
+      "posted_credit_bank_kwh": 1755,
       "credit_bank_gap_kwh": 0,
-      "calculation_tooltip": "Estimated next-bill calculation (not an NYSEG invoice):\nUnbilled interval window: 2026-11-04 through 2026-12-05 (31 days)\nM01 grid import: 726.4 kWh\nM02 solar export: 278.9 kWh\nM02 - M01 net meter flow: -447.5 kWh\n---\nRate basis: latest corrected bill, $43.57 on 437 kWh M01\nDelivery rate: $40.99 / 437 kWh = $0.0938/kWh\nSupply rate: $0.00 / 437 kWh = $0.0000/kWh\nTax rate: $2.58 / 437 kWh = $0.0059/kWh\n---\nDelivery: 726.4 kWh x $0.0938/kWh = $68.13\nSupply: 726.4 kWh x $0.0000/kWh = $0.00\nTaxes and surcharges: 726.4 kWh x $0.0059/kWh = $4.29\nEstimated energy charges: $72.42\nPayment/billing service charge: $0.95\n---\nEstimated new charges: $73.37\nSolar assumption: the latest corrected bill applied a solar offset and showed $0.00 supply charges. NYSEG determines the official credit treatment.\n---\nProjected credit-bank working ledger:\nPrior excess shown on corrected bill: 2,056.0 kWh\nCurrent M02 generation on corrected bill: +591.0 kWh\nLess NYSEG offset against billed M01: -437.0 kWh\nExpected balance after corrected bill: 2,210.0 kWh\nCurrent-period M02 - M01 net export: +0.0 kWh\nProjected credit-bank balance: 2,210.0 kWh\nNYSEG currently posted: 2,210.0 kWh\nBalance to ask NYSEG to explain: 0.0 kWh\nThis is the expected kWh ledger, assuming net exported kWh becomes credit; it is not an official NYSEG bank posting.\nEstimated statement date: 2026-12-10 (five days after the interval period)\nNYSEG's bills say payment is due upon receipt. Prior balance and payment-plan amounts are excluded.",
+      "calculation_tooltip": "Estimated next-bill calculation (not an NYSEG invoice):\nUnbilled interval window: 2026-12-05 through 2026-12-05 (1 days)\nM01 grid import: 17.0 kWh\nM02 solar export: 12.3 kWh\nM02 - M01 net meter flow: -4.8 kWh\n---\nRate basis: latest corrected bill, $43.57 on 729 kWh M01\nDelivery rate: $40.99 / 729 kWh = $0.0562/kWh\nSupply rate: $0.00 / 729 kWh = $0.0000/kWh\nTax rate: $2.58 / 729 kWh = $0.0035/kWh\n---\nDelivery: 17.0 kWh x $0.0562/kWh = $0.96\nSupply: 17.0 kWh x $0.0000/kWh = $0.00\nTaxes and surcharges: 17.0 kWh x $0.0035/kWh = $0.06\nEstimated energy charges: $1.02\nPayment/billing service charge: $0.95\n---\nEstimated new charges: $1.97\nSolar assumption: the latest corrected bill applied a solar offset and showed $0.00 supply charges. NYSEG determines the official credit treatment.\n---\nProjected credit-bank working ledger:\nPrior excess shown on corrected bill: 2,210.0 kWh\nCurrent M02 generation on corrected bill: +274.0 kWh\nLess NYSEG offset against billed M01: -729.0 kWh\nExpected balance after corrected bill: 1,755.0 kWh\nCurrent-period M02 - M01 net export: +0.0 kWh\nProjected credit-bank balance: 1,755.0 kWh\nNYSEG currently posted: 1,755.0 kWh\nBalance to ask NYSEG to explain: 0.0 kWh\nThis is the expected kWh ledger, assuming net exported kWh becomes credit; it is not an official NYSEG bank posting.\nEstimated statement date: 2026-12-10 (five days after the interval period)\nNYSEG's bills say payment is due upon receipt. Prior balance and payment-plan amounts are excluded.",
       "estimated_statement_date": "2026-12-10",
       "due_date_label": "Due upon receipt (about Dec 10, 2026)",
       "seasonal_reference_label": "Dec 2025",
@@ -1721,6 +1789,47 @@
         "amount_due_tooltip": "Amount due: $54.52\nCarry-over balance: $0.00\nNew bill charges: $54.52\nCalculation: $0.00 + $54.52 = $54.52",
         "energy_charges_tooltip": "NYSEG energy-charge breakdown:\nDelivery charges: $40.99\nSupply charges: $0.00\nTaxes and surcharges: $2.58\n---\nEnergy charges total: $43.57\nNot included - miscellaneous charges: $0.95\nNot included - budget billing and payment-plan amounts.\n\nSolar meter effect on this statement:\nM01 grid import: 437 kWh\nM02 solar export: 591 kWh\nM02 - M01 net meter flow: +154 kWh\n---\nNYSEG applied 437 kWh of prior solar excess against billed M01 use.\nSupply charges after that offset: $0.00\nDelivery charges, taxes, and fixed charges still apply.",
         "credit_treatment_tooltip": "NYSEG applied 437 kWh against billed use. The bill shows 2,056 kWh prior excess + 591 kWh current M02 generation - 437 kWh current use = 2,210 kWh remaining."
+      },
+      {
+        "statement_date": "2026-12-08",
+        "billing_start_date": "2026-11-04",
+        "billing_end_date": "2026-12-04",
+        "days_in_period": 31,
+        "imported_kwh": 729,
+        "smart_meter_import_kwh": 729,
+        "exported_kwh": 274,
+        "delivery_charges": 40.99,
+        "supply_charges": 0,
+        "taxes": 2.58,
+        "miscellaneous_charges": 0.95,
+        "total_energy_charges": 43.57,
+        "amount_due": 54.52,
+        "budget_billing_amount": 0,
+        "payment_agreement_amount": 10,
+        "balance_forward": 0,
+        "total_adjustments": 0,
+        "supply_rate_per_kwh": 0,
+        "meter_note": "Automatically extracted from the saved NYSEG PDF. Review the source bill if a corrected statement changes the period.",
+        "ingestion_source": "PDF extraction",
+        "prior_excess_generation_kwh": 2210,
+        "credited_usage_kwh": 729,
+        "remaining_excess_generation_kwh": 1755,
+        "display_name": "NYSEG_12-08-2026.pdf",
+        "source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\NYSEG Bill\\Bills\\NYSEG_12-08-2026.pdf",
+        "current_usage_kwh": 729,
+        "average_daily_use_kwh": 23.516129032258064,
+        "effective_energy_rate": 0.059766803840877916,
+        "net_grid_kwh": 455,
+        "net_direction": "Net import",
+        "grid_import_tooltip": "NYSEG billed 729 kWh from smart-meter Register 01 (M01) for this period.",
+        "solar_export_tooltip": "NYSEG recorded 274 kWh sent to the grid on smart-meter Register 02 (M02) for this billing period.",
+        "carry_over_balance": 0,
+        "new_bill_charges": 54.52,
+        "new_bill_charges_tooltip": "Current bill charges after the carry-over balance:\nEnergy charges: $43.57\nMiscellaneous charges: $0.95\nPayment agreement: $10.00\nBudget billing: $0.00\nAdjustments: $0.00\n---\nStatement components: $54.52\nAmount due - carry-over balance: $54.52 - $0.00 = $54.52",
+        "carry_over_balance_tooltip": "Balance carried from the prior statement: $0.00. It is separate from the charges created in this billing period.",
+        "amount_due_tooltip": "Amount due: $54.52\nCarry-over balance: $0.00\nNew bill charges: $54.52\nCalculation: $0.00 + $54.52 = $54.52",
+        "energy_charges_tooltip": "NYSEG energy-charge breakdown:\nDelivery charges: $40.99\nSupply charges: $0.00\nTaxes and surcharges: $2.58\n---\nEnergy charges total: $43.57\nNot included - miscellaneous charges: $0.95\nNot included - budget billing and payment-plan amounts.\n\nSolar meter effect on this statement:\nM01 grid import: 729 kWh\nM02 solar export: 274 kWh\nM02 - M01 net meter flow: -455 kWh\n---\nNYSEG applied 729 kWh of prior solar excess against billed M01 use.\nSupply charges after that offset: $0.00\nDelivery charges, taxes, and fixed charges still apply.",
+        "credit_treatment_tooltip": "NYSEG applied 729 kWh against billed use. The bill shows 2,210 kWh prior excess + 274 kWh current M02 generation - 729 kWh current use = 1,755 kWh remaining."
       }
     ],
     "authoritative_records": [
@@ -1919,6 +2028,47 @@
         "amount_due_tooltip": "Amount due: $54.52\nCarry-over balance: $0.00\nNew bill charges: $54.52\nCalculation: $0.00 + $54.52 = $54.52",
         "energy_charges_tooltip": "NYSEG energy-charge breakdown:\nDelivery charges: $40.99\nSupply charges: $0.00\nTaxes and surcharges: $2.58\n---\nEnergy charges total: $43.57\nNot included - miscellaneous charges: $0.95\nNot included - budget billing and payment-plan amounts.\n\nSolar meter effect on this statement:\nM01 grid import: 437 kWh\nM02 solar export: 591 kWh\nM02 - M01 net meter flow: +154 kWh\n---\nNYSEG applied 437 kWh of prior solar excess against billed M01 use.\nSupply charges after that offset: $0.00\nDelivery charges, taxes, and fixed charges still apply.",
         "credit_treatment_tooltip": "NYSEG applied 437 kWh against billed use. The bill shows 2,056 kWh prior excess + 591 kWh current M02 generation - 437 kWh current use = 2,210 kWh remaining."
+      },
+      {
+        "statement_date": "2026-12-08",
+        "billing_start_date": "2026-11-04",
+        "billing_end_date": "2026-12-04",
+        "days_in_period": 31,
+        "imported_kwh": 729,
+        "smart_meter_import_kwh": 729,
+        "exported_kwh": 274,
+        "delivery_charges": 40.99,
+        "supply_charges": 0,
+        "taxes": 2.58,
+        "miscellaneous_charges": 0.95,
+        "total_energy_charges": 43.57,
+        "amount_due": 54.52,
+        "budget_billing_amount": 0,
+        "payment_agreement_amount": 10,
+        "balance_forward": 0,
+        "total_adjustments": 0,
+        "supply_rate_per_kwh": 0,
+        "meter_note": "Automatically extracted from the saved NYSEG PDF. Review the source bill if a corrected statement changes the period.",
+        "ingestion_source": "PDF extraction",
+        "prior_excess_generation_kwh": 2210,
+        "credited_usage_kwh": 729,
+        "remaining_excess_generation_kwh": 1755,
+        "display_name": "NYSEG_12-08-2026.pdf",
+        "source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\NYSEG Bill\\Bills\\NYSEG_12-08-2026.pdf",
+        "current_usage_kwh": 729,
+        "average_daily_use_kwh": 23.516129032258064,
+        "effective_energy_rate": 0.059766803840877916,
+        "net_grid_kwh": 455,
+        "net_direction": "Net import",
+        "grid_import_tooltip": "NYSEG billed 729 kWh from smart-meter Register 01 (M01) for this period.",
+        "solar_export_tooltip": "NYSEG recorded 274 kWh sent to the grid on smart-meter Register 02 (M02) for this billing period.",
+        "carry_over_balance": 0,
+        "new_bill_charges": 54.52,
+        "new_bill_charges_tooltip": "Current bill charges after the carry-over balance:\nEnergy charges: $43.57\nMiscellaneous charges: $0.95\nPayment agreement: $10.00\nBudget billing: $0.00\nAdjustments: $0.00\n---\nStatement components: $54.52\nAmount due - carry-over balance: $54.52 - $0.00 = $54.52",
+        "carry_over_balance_tooltip": "Balance carried from the prior statement: $0.00. It is separate from the charges created in this billing period.",
+        "amount_due_tooltip": "Amount due: $54.52\nCarry-over balance: $0.00\nNew bill charges: $54.52\nCalculation: $0.00 + $54.52 = $54.52",
+        "energy_charges_tooltip": "NYSEG energy-charge breakdown:\nDelivery charges: $40.99\nSupply charges: $0.00\nTaxes and surcharges: $2.58\n---\nEnergy charges total: $43.57\nNot included - miscellaneous charges: $0.95\nNot included - budget billing and payment-plan amounts.\n\nSolar meter effect on this statement:\nM01 grid import: 729 kWh\nM02 solar export: 274 kWh\nM02 - M01 net meter flow: -455 kWh\n---\nNYSEG applied 729 kWh of prior solar excess against billed M01 use.\nSupply charges after that offset: $0.00\nDelivery charges, taxes, and fixed charges still apply.",
+        "credit_treatment_tooltip": "NYSEG applied 729 kWh against billed use. The bill shows 2,210 kWh prior excess + 274 kWh current M02 generation - 729 kWh current use = 1,755 kWh remaining."
       }
     ]
   },
@@ -1951,10 +2101,10 @@
       "m02_export_kwh": null,
       "credit_delta": null,
       "temp_f": null,
-      "temp_min_f": 41,
+      "temp_min_f": 36,
       "temp_max_f": 64,
       "irradiance_wm2": 428,
-      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
       "nyseg_hours": 0,
       "irradiance": "Heavy rain",
       "status": "PENDING_TELEMETRY",
@@ -1989,10 +2139,10 @@
       "m02_export_kwh": 12.252,
       "credit_delta": -4.788,
       "temp_f": 55,
-      "temp_min_f": 41,
+      "temp_min_f": 44,
       "temp_max_f": 64,
       "irradiance_wm2": 412,
-      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
+      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
       "nyseg_hours": 24,
       "irradiance": "Rain",
       "status": "RECONCILED",

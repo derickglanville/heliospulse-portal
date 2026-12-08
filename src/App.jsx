@@ -343,8 +343,8 @@ function HeliosPulsePortalInner() {
   const liveCreditBankForecast = useMemo(() => {
     const base = creditBankForecastBase || CREDIT_BANK_FORECAST;
     if (!base) return null;
-    const officialPeriodEnd = base.official_period_end || '2026-11-03';
-    const officialBalance = Number(base.official_credit_kwh ?? 2210);
+    const officialPeriodEnd = base.official_period_end || '2026-12-04';
+    const officialBalance = Number(base.official_credit_kwh ?? 1755);
     const postStmtRows = reconciledRowsChrono.filter((r) => r.date > officialPeriodEnd);
     if (postStmtRows.length === 0) {
       return { ...base, unbilled_reconciled_days: 0 };
@@ -705,7 +705,7 @@ function HeliosPulsePortalInner() {
       ts: TELEMETRY_META.generated_at.replace('T', ' ').slice(0, 19),
       provider: 'NYSEGConnector',
       status: 'SUCCESS',
-      msg: `Loaded ${TELEMETRY_META.nyseg_source_path} + official 2026-11-05 statement (2,210 kWh credit bank).`,
+      msg: `Loaded ${TELEMETRY_META.nyseg_source_path} + official ${CREDIT_BANK_FORECAST?.official_statement_date || '2026-12-08'} statement (${Math.round(CREDIT_BANK_FORECAST?.official_credit_kwh ?? telemetryData.more_bills?.current_credit_bank_kwh ?? 1755).toLocaleString()} kWh credit bank).`,
     },
     {
       ts: TELEMETRY_META.generated_at.replace('T', ' ').slice(0, 19),
@@ -729,7 +729,7 @@ function HeliosPulsePortalInner() {
   const [aiMessages, setAiMessages] = useState([
     {
       role: 'assistant',
-      text: `Connected to your real CSV & NYSEG statement dataset (${TELEMETRY_META.reconciled_days} reconciled days through ${TELEMETRY_META.latest_reconciled_date}): ${Number(telemetryData.more_bills?.current_credit_bank_kwh ?? 2210).toLocaleString()} kWh official NYSEG credit balance (${CREDIT_BANK_FORECAST?.official_statement_date || '2026-11-05'} statement), ${Number(CREDIT_BANK_FORECAST?.unbilled_net_credit_kwh ?? 0).toFixed(1)} kWh unbilled net flow through ${CREDIT_BANK_FORECAST?.interval_file_end || TELEMETRY_META.latest_reconciled_date}, and ${Number(CREDIT_BANK_FORECAST?.opening_projected_kwh ?? 0).toFixed(1)} kWh forecast opening balance.`,
+      text: `Connected to your real CSV & NYSEG statement dataset (${TELEMETRY_META.reconciled_days} reconciled days through ${TELEMETRY_META.latest_reconciled_date}): ${Number(telemetryData.more_bills?.current_credit_bank_kwh ?? 1755).toLocaleString()} kWh official NYSEG credit balance (${CREDIT_BANK_FORECAST?.official_statement_date || '2026-12-08'} statement), ${Number(CREDIT_BANK_FORECAST?.unbilled_net_credit_kwh ?? 0).toFixed(1)} kWh unbilled net flow through ${CREDIT_BANK_FORECAST?.interval_file_end || TELEMETRY_META.latest_reconciled_date}, and ${Number(CREDIT_BANK_FORECAST?.opening_projected_kwh ?? 0).toFixed(1)} kWh forecast opening balance.`,
     },
   ]);
   const aiMessagesEndRef = useRef(null);
@@ -4164,7 +4164,7 @@ function HeliosPulsePortalInner() {
                     <div>
                       <div className={mutedText}>Official credit bank</div>
                       <div className="font-mono font-bold text-[#1f7a4c] mt-0.5">
-                        {(moreBillsData?.current_credit_bank_kwh ?? 2210).toLocaleString()} kWh
+                        {(moreBillsData?.current_credit_bank_kwh ?? 1755).toLocaleString()} kWh
                       </div>
                     </div>
                   </div>
@@ -4232,7 +4232,7 @@ function HeliosPulsePortalInner() {
                 Will your NYSEG credit bank cover winter usage?
               </h1>
               <p className={`text-sm sm:text-[15px] leading-relaxed ${mutedText}`}>
-                The official <strong className="font-semibold">{Math.round(liveCreditBankForecast.official_credit_kwh).toLocaleString()} kWh</strong> balance is from your <strong className="font-semibold">{liveCreditBankForecast.official_statement_date}</strong> NYSEG statement (period ending <strong className="font-semibold">{liveCreditBankForecast.official_period_end || '2026-11-03'}</strong>). Including <strong className="font-semibold">{liveCreditBankForecast.unbilled_reconciled_days}</strong> reconciled Interval Data Grid days through <strong className="font-semibold">{liveCreditBankForecast.interval_file_end}</strong> (<strong className="font-semibold">{liveCreditBankForecast.unbilled_net_credit_kwh.toFixed(1)} kWh</strong>, excluding temporary display placeholders), the 12-month forecast opens at <strong className="font-semibold">{liveCreditBankForecast.opening_projected_kwh.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh</strong>.
+                The official <strong className="font-semibold">{Math.round(liveCreditBankForecast.official_credit_kwh).toLocaleString()} kWh</strong> balance is from your <strong className="font-semibold">{liveCreditBankForecast.official_statement_date}</strong> NYSEG statement (period ending <strong className="font-semibold">{liveCreditBankForecast.official_period_end || '2026-12-04'}</strong>). Including <strong className="font-semibold">{liveCreditBankForecast.unbilled_reconciled_days}</strong> reconciled Interval Data Grid days through <strong className="font-semibold">{liveCreditBankForecast.interval_file_end}</strong> (<strong className="font-semibold">{liveCreditBankForecast.unbilled_net_credit_kwh.toFixed(1)} kWh</strong>, excluding temporary display placeholders), the 12-month forecast opens at <strong className="font-semibold">{liveCreditBankForecast.opening_projected_kwh.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} kWh</strong>.
               </p>
             </div>
 
