@@ -4207,6 +4207,7 @@ function HeliosPulsePortalInner() {
         {activeTab === 'bills' && (
           <NysegMonthlyBillsTab
             moreBillsData={moreBillsData}
+            solarRows={solarRows}
             onRescanBills={triggerSyncPipeline}
             isSyncing={isSyncing}
             lastFolderEvent={lastFolderEvent}
