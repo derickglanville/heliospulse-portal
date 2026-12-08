@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { RefreshCw, FolderOpen, FileText, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
 
+// Year 1 fixed monthly SunRun lease payment (with 5% ACH discount) from SunRun Solar Contract.pdf
+const SUNRUN_MONTHLY_LEASE_USD = 153.19;
+
 export default function NysegMonthlyBillsTab({
   moreBillsData,
   solarRows = [],
@@ -30,51 +33,84 @@ export default function NysegMonthlyBillsTab({
     const authBills = bills.filter((b) => b.is_authoritative);
     return historicalRows.map((row) => {
       const actualCharges = Number(row.charges || 0);
-      if (!row.imported) {
-        return {
-          ...row,
-          withoutSolarCharges: actualCharges,
-          savingsAmount: 0,
-          edcKwh: Number(row.usage_kwh || 0),
-          formulaTitle: 'Pre-solar billing period (actual NYSEG charges before rooftop solar installation)',
-        };
-      }
       const matchedBill = authBills.find(
         (b) => b.billing_start_date === row.billing_start_date && b.billing_end_date === row.billing_end_date
       );
+      const miscCharges = Number(matchedBill?.miscellaneous_charges ?? 0);
+      if (!row.imported) {
+        const totalWithMisc = Number((actualCharges + miscCharges).toFixed(2));
+        return {
+          ...row,
+          solarKwh: 0,
+          m01Kwh: Number(row.usage_kwh || 0),
+          m02Kwh: 0,
+          edcKwh: Number(row.usage_kwh || 0),
+          miscCharges,
+          sunrunCharge: 0,
+          totalCombinedCharges: totalWithMisc,
+          withoutSolarCharges: totalWithMisc,
+          nysegSavings: 0,
+          netSavingsWithSunrun: 0,
+          remainingBankKwh: null,
+          formulaTitle: `Pre-solar NYSEG actual charges: $${actualCharges.toFixed(2)}${miscCharges > 0 ? ` + $${miscCharges.toFixed(2)} misc = $${totalWithMisc.toFixed(2)}` : ''}`,
+        };
+      }
       const periodDaily = solarRows.filter(
         (d) => d.date >= row.billing_start_date && d.date <= row.billing_end_date
       );
-      const solarSum = periodDaily.reduce((acc, d) => acc + Number(d.solar_kwh || 0), 0);
+      const solarKwh = periodDaily.reduce((acc, d) => acc + Number(d.solar_kwh || 0), 0);
       const m01 = Number(matchedBill?.imported_kwh ?? row.usage_kwh ?? 0);
       const m02 = Number(matchedBill?.exported_kwh ?? 0);
       const days =
         Number(matchedBill?.days_in_period) ||
         Math.max(1, Math.round((new Date(`${row.billing_end_date}T12:00:00Z`) - new Date(`${row.billing_start_date}T12:00:00Z`)) / 86400000) + 1);
-      const edcKwh = Math.max(0, solarSum + m01 - m02);
+      const edcKwh = Math.max(0, solarKwh + m01 - m02);
       const withoutSolarCharges = Number((edcKwh * 0.24 + days * 0.8546).toFixed(2));
-      const savingsAmount = Number(Math.max(0, withoutSolarCharges - actualCharges).toFixed(2));
+      const nysegSavings = Number(Math.max(0, withoutSolarCharges - actualCharges).toFixed(2));
+      const sunrunCharge = SUNRUN_MONTHLY_LEASE_USD;
+      const totalCombinedCharges = Number((actualCharges + sunrunCharge).toFixed(2));
+      const netSavingsWithSunrun = Number((withoutSolarCharges - totalCombinedCharges).toFixed(2));
       return {
         ...row,
-        withoutSolarCharges,
-        savingsAmount,
+        solarKwh,
+        m01Kwh: m01,
+        m02Kwh: m02,
         edcKwh,
-        formulaTitle: `EDC ${edcKwh.toFixed(1)} kWh (${solarSum.toFixed(1)} solar + ${m01} M01 − ${m02} M02) × $0.24 + ${days}d × $0.8546/d`,
+        miscCharges,
+        sunrunCharge,
+        totalCombinedCharges,
+        withoutSolarCharges,
+        nysegSavings,
+        netSavingsWithSunrun,
+        remainingBankKwh: matchedBill?.remaining_excess_generation_kwh ?? null,
+        formulaTitle: `Total Home Used (EDC): ${edcKwh.toFixed(1)} kWh (${solarKwh.toFixed(1)} solar + ${m01} M01 − ${m02} M02) × $0.24 + ${days}d × $0.8546/d = $${withoutSolarCharges.toFixed(2)} vs. $${actualCharges.toFixed(2)} NYSEG (+ $${miscCharges.toFixed(2)} misc) + $${sunrunCharge.toFixed(2)} SunRun`,
       };
     });
   }, [historicalRows, bills, solarRows]);
 
   const historicalPostSolarTotals = useMemo(() => {
     const postRows = historicalRowsWithCounterfactual.filter((r) => r.imported);
+    const totalEdc = postRows.reduce((a, r) => a + r.edcKwh, 0);
     const totalWithoutSolar = postRows.reduce((a, r) => a + r.withoutSolarCharges, 0);
-    const totalActual = postRows.reduce((a, r) => a + Number(r.charges || 0), 0);
+    const totalNyseg = postRows.reduce((a, r) => a + Number(r.charges || 0), 0);
+    const totalSunrun = postRows.reduce((a, r) => a + r.sunrunCharge, 0);
+    const totalCombined = totalNyseg + totalSunrun;
+    const bankKwh = Number(moreBillsData?.current_credit_bank_kwh ?? 0);
+    const bankValue = bankKwh * 0.24;
     return {
       count: postRows.length,
+      totalEdc,
       totalWithoutSolar,
-      totalActual,
-      totalSaved: Math.max(0, totalWithoutSolar - totalActual),
+      totalNyseg,
+      totalSunrun,
+      totalCombined,
+      totalNysegSaved: Math.max(0, totalWithoutSolar - totalNyseg),
+      totalNetSavingsWithSunrun: totalWithoutSolar - totalCombined,
+      bankKwh,
+      bankValue,
+      totalEconomicGain: (totalWithoutSolar - totalCombined) + bankValue,
     };
-  }, [historicalRowsWithCounterfactual]);
+  }, [historicalRowsWithCounterfactual, moreBillsData]);
 
   const filteredBills = useMemo(() => {
     if (billFilter === 'authoritative') return bills.filter((b) => b.is_authoritative);
@@ -149,7 +185,7 @@ export default function NysegMonthlyBillsTab({
                 NYSEG electricity usage and charges
               </h2>
               <p className={`text-xs sm:text-[13px] mt-1 ${mutedText}`}>
-                Electricity charges exclude unrelated prior balances and payment arrangements. New final NYSEG statements are added automatically.
+                Compares total household kWh used (EDC = Solar + M01 − M02), estimated NYSEG bill without solar, and combined NYSEG + SunRun lease (${SUNRUN_MONTHLY_LEASE_USD.toFixed(2)}/mo) to measure true savings.
               </p>
             </div>
             <button
@@ -161,6 +197,56 @@ export default function NysegMonthlyBillsTab({
             </button>
           </div>
 
+          <div className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 px-6 py-4 border-b ${dividerBorder}`}>
+            <div className={`rounded-xl p-3.5 ${calloutBg}`}>
+              <div className={`text-[10.5px] font-semibold uppercase tracking-wider ${mutedText}`}>
+                Post-Solar Home Usage ({historicalPostSolarTotals.count} Periods)
+              </div>
+              <div className="text-lg font-bold font-mono mt-0.5">
+                {historicalPostSolarTotals.totalEdc.toLocaleString('en-US', { maximumFractionDigits: 0 })} kWh
+              </div>
+              <div className={`text-[11px] mt-0.5 ${mutedText}`}>
+                Solar + M01 import − M02 export
+              </div>
+            </div>
+
+            <div className={`rounded-xl p-3.5 ${calloutBg}`}>
+              <div className={`text-[10.5px] font-semibold uppercase tracking-wider ${mutedText}`}>
+                Est. NYSEG Without Solar
+              </div>
+              <div className="text-lg font-bold font-mono mt-0.5">
+                ${historicalPostSolarTotals.totalWithoutSolar.toFixed(2)}
+              </div>
+              <div className={`text-[11px] mt-0.5 ${mutedText}`}>
+                NYSEG bill avoided: ${historicalPostSolarTotals.totalNysegSaved.toFixed(2)}
+              </div>
+            </div>
+
+            <div className={`rounded-xl p-3.5 ${calloutBg}`}>
+              <div className={`text-[10.5px] font-semibold uppercase tracking-wider ${mutedText}`}>
+                Combined Spend (NYSEG + SunRun)
+              </div>
+              <div className="text-lg font-bold font-mono mt-0.5">
+                ${historicalPostSolarTotals.totalCombined.toFixed(2)}
+              </div>
+              <div className={`text-[11px] mt-0.5 ${mutedText}`}>
+                ${historicalPostSolarTotals.totalNyseg.toFixed(2)} NYSEG + ${historicalPostSolarTotals.totalSunrun.toFixed(2)} SunRun
+              </div>
+            </div>
+
+            <div className={`rounded-xl p-3.5 ${calloutBg}`}>
+              <div className={`text-[10.5px] font-semibold uppercase tracking-wider ${mutedText}`}>
+                True Net Savings w/ SunRun
+              </div>
+              <div className="text-lg font-bold font-mono text-[#1f7a4c] mt-0.5">
+                {historicalPostSolarTotals.totalNetSavingsWithSunrun >= 0 ? '+' : '−'}${Math.abs(historicalPostSolarTotals.totalNetSavingsWithSunrun).toFixed(2)} cash
+              </div>
+              <div className="text-[11px] font-semibold text-[#1f7a4c] mt-0.5">
+                + {historicalPostSolarTotals.bankKwh.toLocaleString()} kWh bank (${historicalPostSolarTotals.bankValue.toFixed(2)}) = +${historicalPostSolarTotals.totalEconomicGain.toFixed(2)} gain
+              </div>
+            </div>
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -169,36 +255,49 @@ export default function NysegMonthlyBillsTab({
                     darkMode ? 'bg-slate-950 text-slate-300' : 'bg-[#efece4] text-[#1a1917]'
                   } text-xs font-bold`}
                 >
-                  <th className="py-3 px-5">Month</th>
-                  <th className="py-3 px-5 text-right">Electricity usage</th>
-                  <th className="py-3 px-5 text-right">Est. without solar**</th>
-                  <th className="py-3 px-5 text-right">Electricity charges*</th>
+                  <th className="py-3 px-4">Month</th>
+                  <th className="py-3 px-4 text-right">Total kWh used</th>
+                  <th className="py-3 px-4 text-right">Est. without solar**</th>
+                  <th className="py-3 px-4 text-right">Total charges*</th>
+                  <th className="py-3 px-4 text-right">Net savings w/ SunRun</th>
                 </tr>
               </thead>
               <tbody className={`divide-y ${dividerBorder} text-xs sm:text-sm`}>
                 {historicalRowsWithCounterfactual.map((row) => (
                   <tr
                     key={`${row.month_label}-${row.billing_start_date}-${row.billing_end_date}`}
-                    title={row.source_name || 'Reviewed NYSEG billing file'}
+                    title={row.formulaTitle || row.source_name || 'Reviewed NYSEG billing file'}
                     className={darkMode ? 'hover:bg-slate-800/35 transition' : 'hover:bg-[#faf8f4] transition'}
                   >
-                    <td className="py-3 px-5">
+                    <td className="py-3 px-4">
                       <div className="font-semibold">{row.month_label}</div>
                       <div className={`text-[11px] font-mono ${mutedText}`}>
                         {row.billing_period_display}
                       </div>
                     </td>
-                    <td className="py-3 px-5 text-right font-mono font-medium">
-                      {row.usage_display}
+                    <td className="py-3 px-4 text-right font-mono">
+                      {row.imported ? (
+                        <>
+                          <div className="font-bold">{row.edcKwh.toFixed(0)} kWh used</div>
+                          <div className={`text-[10.5px] font-sans ${mutedText}`}>
+                            {row.m01Kwh.toLocaleString()} M01 imp · {row.solarKwh.toFixed(0)} solar · {row.m02Kwh.toLocaleString()} M02 exp
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="font-medium">{row.usage_display}</div>
+                          <div className={`text-[10.5px] font-sans ${mutedText}`}>Grid only (pre-solar)</div>
+                        </>
+                      )}
                     </td>
-                    <td className="py-3 px-5 text-right font-mono" title={row.formulaTitle}>
+                    <td className="py-3 px-4 text-right font-mono" title={row.formulaTitle}>
                       {row.imported ? (
                         <>
                           <div className={`font-semibold ${darkMode ? 'text-slate-200' : 'text-[#1a1917]'}`}>
                             ${row.withoutSolarCharges.toFixed(2)}
                           </div>
                           <div className="text-[10.5px] font-sans font-semibold text-[#1f7a4c]">
-                            Saved ${row.savingsAmount.toFixed(2)} · {row.edcKwh.toFixed(0)} kWh EDC
+                            NYSEG offset ${row.nysegSavings.toFixed(2)}
                           </div>
                         </>
                       ) : (
@@ -208,8 +307,40 @@ export default function NysegMonthlyBillsTab({
                         </>
                       )}
                     </td>
-                    <td className="py-3 px-5 text-right font-mono font-bold">
-                      ${Number(row.charges || 0).toFixed(2)}
+                    <td className="py-3 px-4 text-right font-mono">
+                      {row.imported ? (
+                        <>
+                          <div className="font-bold">${row.totalCombinedCharges.toFixed(2)}</div>
+                          <div className={`text-[10.5px] font-sans ${mutedText}`}>
+                            ${Number(row.charges || 0).toFixed(2)} NYSEG + ${row.sunrunCharge.toFixed(2)} SunRun
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <div className="font-bold">${row.totalCombinedCharges.toFixed(2)}</div>
+                          <div className={`text-[10.5px] font-sans ${mutedText}`}>
+                            {row.miscCharges > 0
+                              ? `$${Number(row.charges || 0).toFixed(2)} energy + $${row.miscCharges.toFixed(2)} misc`
+                              : 'NYSEG energy only'}
+                          </div>
+                        </>
+                      )}
+                    </td>
+                    <td className="py-3 px-4 text-right font-mono">
+                      {row.imported ? (
+                        <>
+                          <div className={`font-bold ${row.netSavingsWithSunrun >= 0 ? 'text-[#1f7a4c]' : 'text-[#b91c1c]'}`}>
+                            {row.netSavingsWithSunrun >= 0 ? '+' : '−'}${Math.abs(row.netSavingsWithSunrun).toFixed(2)}
+                          </div>
+                          {row.remainingBankKwh !== null && (
+                            <div className={`text-[10.5px] font-sans ${mutedText}`}>
+                              Bank: {Number(row.remainingBankKwh).toLocaleString()} kWh
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <span className={`text-xs font-sans ${mutedText}`}>Pre-solar</span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -218,10 +349,10 @@ export default function NysegMonthlyBillsTab({
           </div>
           <div className={`px-5 py-3 border-t text-[11px] space-y-1 ${dividerBorder} ${mutedText}`}>
             <div>
-              * Charges reflect NYSEG current electricity delivery, supply, taxes, and recurring fees per reviewed billing period ({historicalRows.length} months shown).
+              * Total charges = NYSEG electricity charges (delivery, supply, taxes; pre-solar rows include NYSEG misc fee e.g. $0.95) + fixed SunRun Year 1 monthly lease ($153.19/mo with 5% ACH discount per contract) for post-solar periods. Payment-plan installments & prior balances excluded.
             </div>
             <div>
-              ** Est. without solar = Total home consumption EDC (SunRun solar + NYSEG M01 − NYSEG M02) × $0.24/kWh + days × $0.8546/day historical baseline. Across {historicalPostSolarTotals.count} post-solar billing periods: ${historicalPostSolarTotals.totalWithoutSolar.toFixed(2)} est. without solar vs. ${historicalPostSolarTotals.totalActual.toFixed(2)} billed (${historicalPostSolarTotals.totalSaved.toFixed(2)} saved).
+              ** Est. without solar = Total home consumption EDC (SunRun solar + NYSEG M01 − NYSEG M02) × $0.24/kWh + days × $0.8546/day historical baseline. Across {historicalPostSolarTotals.count} post-solar cycles: ${historicalPostSolarTotals.totalWithoutSolar.toFixed(2)} est. without solar vs. ${historicalPostSolarTotals.totalCombined.toFixed(2)} combined NYSEG + SunRun = {historicalPostSolarTotals.totalNetSavingsWithSunrun >= 0 ? '+' : '−'}${Math.abs(historicalPostSolarTotals.totalNetSavingsWithSunrun).toFixed(2)} net cash saved, plus {historicalPostSolarTotals.bankKwh.toLocaleString()} kWh unused NYSEG bank (${historicalPostSolarTotals.bankValue.toFixed(2)} value).
             </div>
           </div>
         </div>
