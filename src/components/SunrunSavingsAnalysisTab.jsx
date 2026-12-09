@@ -8,6 +8,8 @@ import {
   Scale,
   ArrowRight,
   Calendar,
+  ExternalLink,
+  X,
 } from 'lucide-react';
 import {
   buildBillingPeriodAnalysis,
@@ -38,10 +40,24 @@ export default function SunrunSavingsAnalysisTab({
     [moreBillsData, solarRows]
   );
 
-  const { postRows, yoyComparisons, postTotals } = analysis;
+  const { rows, postRows, yoyComparisons, postTotals } = analysis;
+  const preSolarRows = useMemo(() => rows.filter((r) => !r.imported), [rows]);
+  const preSolarTotals = useMemo(() => {
+    const totalEdc = preSolarRows.reduce((a, r) => a + r.edcKwh, 0);
+    const totalCharges = preSolarRows.reduce((a, r) => a + r.totalWithMisc, 0);
+    const maxEdc = Math.max(1, ...preSolarRows.map((r) => r.edcKwh));
+    return {
+      count: preSolarRows.length,
+      totalEdc,
+      avgEdc: preSolarRows.length > 0 ? totalEdc / preSolarRows.length : 0,
+      totalCharges,
+      maxEdc,
+    };
+  }, [preSolarRows]);
   const [selectedYoyKey, setSelectedYoyKey] = useState(
     yoyComparisons[0]?.key || ''
   );
+  const [showPreSolarPopout, setShowPreSolarPopout] = useState(false);
 
   const activeYoy = useMemo(() => {
     return (
@@ -437,14 +453,31 @@ export default function SunrunSavingsAnalysisTab({
                   darkMode ? 'bg-slate-950 text-slate-200' : 'bg-[#efece4] text-[#1a1917]'
                 } text-xs font-bold`}
               >
-                <th className="py-3 px-4">Month</th>
-                <th className="py-3 px-4 text-right">Total kWh Used (EDC)</th>
-                <th className="py-3 px-4 text-right">Est. Without Solar</th>
-                <th className="py-3 px-4 text-right">NYSEG Billed</th>
-                <th className="py-3 px-4 text-right">SunRun Lease</th>
-                <th className="py-3 px-4 text-right">Combined Spent</th>
-                <th className="py-3 px-4 text-right">Net Cash Savings</th>
-                <th className="py-3 px-4 text-right">Ending Bank</th>
+                <th className="py-3 px-4 align-top">Month</th>
+                <th className="py-3 px-4 text-right align-top">
+                  <div>Total kWh Used (EDC)</div>
+                  {preSolarRows.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPreSolarPopout(true)}
+                      title="Open pop-out showing monthly EDC prior to solar"
+                      style={{
+                        backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a',
+                        color: '#ffffff',
+                      }}
+                      className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer hover:opacity-90 transition shadow-xs"
+                    >
+                      <span>Pre-Solar EDC ({preSolarRows.length}m)</span>
+                      <ExternalLink className="w-2.5 h-2.5" />
+                    </button>
+                  )}
+                </th>
+                <th className="py-3 px-4 text-right align-top">Est. Without Solar</th>
+                <th className="py-3 px-4 text-right align-top">NYSEG Billed</th>
+                <th className="py-3 px-4 text-right align-top">SunRun Lease</th>
+                <th className="py-3 px-4 text-right align-top">Combined Spent</th>
+                <th className="py-3 px-4 text-right align-top">Net Cash Savings</th>
+                <th className="py-3 px-4 text-right align-top">Ending Bank</th>
               </tr>
             </thead>
             <tbody className={`divide-y ${dividerBorder} text-xs sm:text-sm`}>
@@ -529,6 +562,109 @@ export default function SunrunSavingsAnalysisTab({
           </div>
         </div>
       </div>
+
+      {/* PRE-SOLAR MONTHLY EDC POP-OUT MODAL */}
+      {showPreSolarPopout && (
+        <div
+          onClick={() => setShowPreSolarPopout(false)}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className={`w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${cardBg}`}
+          >
+            <div className={`px-5 py-4 border-b ${dividerBorder} flex items-start justify-between gap-3`}>
+              <div>
+                <div className={`text-[10.5px] font-bold uppercase tracking-wider ${mutedText}`}>
+                  Pre-Solar Household Consumption Baseline
+                </div>
+                <h3 className="text-base sm:text-lg font-bold tracking-tight mt-0.5">
+                  Monthly EDC Prior to SunRun Solar ({preSolarTotals.count} Cycles)
+                </h3>
+                <p className={`text-xs mt-0.5 ${mutedText}`}>
+                  Before rooftop solar activation (Jul 2026), 100% of household consumption (EDC) came directly from NYSEG grid imports. Avg:{' '}
+                  <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>
+                    {preSolarTotals.avgEdc.toFixed(0)} kWh/mo
+                  </strong>{' '}
+                  vs.{' '}
+                  <strong className="text-[#1f7a4c]">
+                    {postTotals.count > 0 ? (postTotals.totalEdc / postTotals.count).toFixed(0) : '0'} kWh/mo
+                  </strong>{' '}
+                  post-solar.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPreSolarPopout(false)}
+                aria-label="Close Pre-Solar EDC pop-out"
+                className={`p-1.5 rounded-full border cursor-pointer shrink-0 ${pillBtnSecondary}`}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="overflow-y-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className={`sticky top-0 z-10 border-b ${dividerBorder} ${darkMode ? 'bg-slate-950 text-slate-200' : 'bg-[#efece4] text-[#1a1917]'} text-xs font-bold`}>
+                  <tr>
+                    <th className="py-2.5 px-4">Month</th>
+                    <th className="py-2.5 px-4 text-right">Monthly EDC</th>
+                    <th className="py-2.5 px-4 text-right">Daily Avg</th>
+                    <th className="py-2.5 px-4 text-right">NYSEG Bill</th>
+                  </tr>
+                </thead>
+                <tbody className={`divide-y ${dividerBorder} text-xs`}>
+                  {preSolarRows.map((r) => {
+                    const barPct = Math.max(6, Math.round((r.edcKwh / preSolarTotals.maxEdc) * 100));
+                    return (
+                      <tr
+                        key={`${r.month_label}-${r.billing_end_date}`}
+                        className={darkMode ? 'hover:bg-slate-800/35' : 'hover:bg-[#faf8f4]'}
+                      >
+                        <td className="py-2.5 px-4">
+                          <div className="font-semibold">{r.month_label}</div>
+                          <div className={`text-[10.5px] font-mono ${mutedText}`}>
+                            {r.billing_start_date} → {r.billing_end_date} ({r.days}d)
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-mono">
+                          <div className="font-bold">{r.edcKwh.toLocaleString()} kWh</div>
+                          <div className="mt-1 ml-auto w-24 h-1.5 rounded-full bg-black/10 overflow-hidden">
+                            <div
+                              style={{ width: `${barPct}%` }}
+                              className="h-full rounded-full bg-[#e07a16]"
+                            />
+                          </div>
+                        </td>
+                        <td className={`py-2.5 px-4 text-right font-mono ${mutedText}`}>
+                          {r.edcPerDay.toFixed(1)} kWh/d
+                        </td>
+                        <td className="py-2.5 px-4 text-right font-mono font-semibold">
+                          ${r.totalWithMisc.toFixed(2)}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+                <tfoot>
+                  <tr className={`border-t-2 font-mono font-bold text-xs ${dividerBorder} ${darkMode ? 'bg-slate-950 text-slate-100' : 'bg-[#efece4]/70 text-[#1a1917]'}`}>
+                    <td className="py-3 px-4 font-sans">
+                      {preSolarTotals.count}-Cycle Total (Avg {preSolarTotals.avgEdc.toFixed(0)} kWh/mo)
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      {preSolarTotals.totalEdc.toLocaleString()} kWh
+                    </td>
+                    <td className={`py-3 px-4 text-right ${mutedText}`}>—</td>
+                    <td className="py-3 px-4 text-right">
+                      ${preSolarTotals.totalCharges.toFixed(2)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
