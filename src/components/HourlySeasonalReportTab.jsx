@@ -18,6 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Home,
+  Filter,
 } from 'lucide-react';
 
 const RATE_PER_KWH = 0.24;
@@ -265,6 +266,85 @@ export default function HourlySeasonalReportTab({
   const [playSpeed, setPlaySpeed] = useState(1); // 0.5 | 1 | 2 | 4 | 10
   const [loopAllDays, setLoopAllDays] = useState(false);
 
+  // Dataset-wide threshold filter for Section 4 (Single-Day NYSEG Hourly Drilldown)
+  const [drillFilterEnabled, setDrillFilterEnabled] = useState(false);
+  const [drillFilterMetric, setDrillFilterMetric] = useState('m01'); // 'm01' | 'm02'
+  const [drillFilterPeriod, setDrillFilterPeriod] = useState('evening'); // 'all' | window.id | 'h:0'..'h:23'
+  const [drillFilterMode, setDrillFilterMode] = useState('period_total'); // 'period_total' | 'every_hour' | 'any_hour'
+  const [drillFilterThreshold, setDrillFilterThreshold] = useState('5');
+
+  const drillFilterPeriodHours = useMemo(() => {
+    if (drillFilterPeriod === 'all') {
+      return Array.from({ length: 24 }, (_, i) => i);
+    }
+    if (drillFilterPeriod.startsWith('h:')) {
+      const hr = Number(drillFilterPeriod.slice(2));
+      if (Number.isInteger(hr) && hr >= 0 && hr <= 23) return [hr];
+    }
+    const win = TIME_WINDOWS.find((w) => w.id === drillFilterPeriod);
+    return win ? win.hours : Array.from({ length: 24 }, (_, i) => i);
+  }, [drillFilterPeriod]);
+
+  const drillFilterThresholdNum = useMemo(() => {
+    const val = parseFloat(drillFilterThreshold);
+    return Number.isFinite(val) && val >= 0 ? val : null;
+  }, [drillFilterThreshold]);
+
+  // All matching days across the entire dataset (returned newest-first)
+  const drillFilterMatches = useMemo(() => {
+    if (drillFilterThresholdNum === null) return [];
+    const idx = drillFilterMetric === 'm01' ? 0 : 1;
+    const isSingleHour = drillFilterPeriod.startsWith('h:');
+    const mode = isSingleHour ? 'every_hour' : drillFilterMode;
+    const matched = [];
+    for (const row of validRows) {
+      const vals = drillFilterPeriodHours.map((h) => Number((row.hourly[h] || [0, 0])[idx] || 0));
+      const periodTotal = vals.reduce((a, b) => a + b, 0);
+      const avgVal = periodTotal / (vals.length || 1);
+      const passes =
+        mode === 'every_hour'
+          ? vals.every((v) => v < drillFilterThresholdNum)
+          : mode === 'any_hour'
+          ? vals.some((v) => v < drillFilterThresholdNum)
+          : periodTotal < drillFilterThresholdNum;
+      if (passes) {
+        matched.push({
+          row,
+          periodTotal,
+          avgVal,
+          minVal: Math.min(...vals),
+          maxVal: Math.max(...vals),
+        });
+      }
+    }
+    return matched.reverse();
+  }, [validRows, drillFilterPeriodHours, drillFilterMetric, drillFilterMode, drillFilterThresholdNum, drillFilterPeriod]);
+
+  const drillFilterMatchMap = useMemo(() => {
+    return new Map(drillFilterMatches.map((m) => [m.row.date, m]));
+  }, [drillFilterMatches]);
+
+  // Chronological list used by Section 4 (< / > buttons and selector)
+  const drillNavRows = useMemo(() => {
+    if (drillFilterEnabled && drillFilterMatches.length > 0) {
+      return [...drillFilterMatches].reverse().map((m) => m.row);
+    }
+    return validRows;
+  }, [drillFilterEnabled, drillFilterMatches, validRows]);
+
+  const activateDrillFilter = (enabled) => {
+    setDrillFilterEnabled(enabled);
+    if (enabled && drillFilterMatches.length > 0 && !drillFilterMatches.some((m) => m.row.date === selectedDate)) {
+      setSelectedDate(drillFilterMatches[0].row.date);
+    }
+  };
+
+  useEffect(() => {
+    if (drillFilterEnabled && drillFilterMatches.length > 0 && !drillFilterMatchMap.has(selectedDate)) {
+      setSelectedDate(drillFilterMatches[0].row.date);
+    }
+  }, [drillFilterEnabled, drillFilterMatches, drillFilterMatchMap, selectedDate]);
+
   const toggleLoopAllDays = (enable) => {
     setLoopAllDays(enable);
     if (enable && validRows.length > 0) {
@@ -309,6 +389,14 @@ export default function HourlySeasonalReportTab({
     const cur = idx === -1 ? validRows.length - 1 : idx;
     const next = Math.max(0, Math.min(validRows.length - 1, cur + dir));
     setSelectedDate(validRows[next].date);
+  };
+
+  const stepDrilldownDate = (dir) => {
+    if (!drillNavRows.length) return;
+    const idx = drillNavRows.findIndex((r) => r.date === (selectedDate || drillNavRows[drillNavRows.length - 1]?.date));
+    const cur = idx === -1 ? drillNavRows.length - 1 : idx;
+    const next = Math.max(0, Math.min(drillNavRows.length - 1, cur + dir));
+    setSelectedDate(drillNavRows[next].date);
   };
 
   const seasonalData = useMemo(() => {
@@ -1072,9 +1160,9 @@ export default function HourlySeasonalReportTab({
             <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => stepSelectedDate(-1)}
-                disabled={validRows[0]?.date === selectedDayDetail.row.date}
-                title="Previous day"
+                onClick={() => stepDrilldownDate(-1)}
+                disabled={!drillNavRows.length || drillNavRows[0]?.date === selectedDayDetail.row.date}
+                title={drillFilterEnabled ? 'Previous matching day' : 'Previous day'}
                 className={`p-1.5 rounded-full border cursor-pointer disabled:opacity-40 ${pillBtnSecondary}`}
               >
                 <ChevronLeft className="w-4 h-4" />
@@ -1099,9 +1187,9 @@ export default function HourlySeasonalReportTab({
               />
               <button
                 type="button"
-                onClick={() => stepSelectedDate(1)}
-                disabled={validRows[validRows.length - 1]?.date === selectedDayDetail.row.date}
-                title="Next day"
+                onClick={() => stepDrilldownDate(1)}
+                disabled={!drillNavRows.length || drillNavRows[drillNavRows.length - 1]?.date === selectedDayDetail.row.date}
+                title={drillFilterEnabled ? 'Next matching day' : 'Next day'}
                 className={`p-1.5 rounded-full border cursor-pointer disabled:opacity-40 ${pillBtnSecondary}`}
               >
                 <ChevronRight className="w-4 h-4" />
@@ -1121,18 +1209,225 @@ export default function HourlySeasonalReportTab({
                 onChange={(e) => setSelectedDate(e.target.value)}
                 className={`px-3 py-1.5 rounded-full border text-xs font-mono font-semibold cursor-pointer ${pillBtnSecondary}`}
               >
-                {[...validRows].reverse().map((r) => (
-                  <option key={r.date} value={r.date}>
-                    {r.date} ({getDayNames(r.date).short} · {r.temp_f != null ? `${r.temp_f}°F` : 'n/a'} · M01 {Number(r.m01_import_kwh || 0).toFixed(1)} kWh)
-                  </option>
-                ))}
+                {[...drillNavRows].reverse().map((r) => {
+                  const mInfo = drillFilterEnabled ? drillFilterMatchMap.get(r.date) : null;
+                  return (
+                    <option key={r.date} value={r.date}>
+                      {r.date} ({getDayNames(r.date).short} · {r.temp_f != null ? `${r.temp_f}°F` : 'n/a'} ·{' '}
+                      {mInfo
+                        ? `${drillFilterMetric.toUpperCase()} Period ${mInfo.periodTotal.toFixed(2)} kWh`
+                        : `M01 ${Number(r.m01_import_kwh || 0).toFixed(1)} kWh`}
+                      )
+                    </option>
+                  );
+                })}
               </select>
             </div>
+          </div>
+
+          {/* DATASET-WIDE M01 / M02 BELOW THRESHOLD FILTER FOR SELECTED PERIOD */}
+          <div className={`rounded-xl border p-3.5 space-y-2.5 ${dividerBorder} ${subPanelBg}`}>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <button
+                type="button"
+                onClick={() => activateDrillFilter(!drillFilterEnabled)}
+                style={
+                  drillFilterEnabled
+                    ? { backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a', color: '#ffffff' }
+                    : undefined
+                }
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-semibold cursor-pointer transition ${
+                  drillFilterEnabled ? 'border-transparent shadow-xs' : pillBtnSecondary
+                }`}
+              >
+                <Filter className="w-3.5 h-3.5" />
+                <span>{drillFilterEnabled ? 'Dataset Filter: ON' : 'Filter Dataset'}</span>
+              </button>
+
+              <select
+                value={drillFilterMetric}
+                onChange={(e) => {
+                  setDrillFilterMetric(e.target.value);
+                  if (!drillFilterEnabled) activateDrillFilter(true);
+                }}
+                aria-label="Filter metric M01 or M02"
+                className={`px-2.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${pillBtnSecondary}`}
+              >
+                <option value="m01">M01 (Import)</option>
+                <option value="m02">M02 (Export)</option>
+              </select>
+
+              <select
+                value={drillFilterPeriod}
+                onChange={(e) => {
+                  setDrillFilterPeriod(e.target.value);
+                  if (!drillFilterEnabled) activateDrillFilter(true);
+                }}
+                aria-label="Filter period across dataset"
+                className={`px-2.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${pillBtnSecondary}`}
+              >
+                <option value="all">Full Day (24h)</option>
+                <optgroup label="Time-of-Day Windows">
+                  {TIME_WINDOWS.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.label} ({w.shortLabel})
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="Specific Hour">
+                  {HOUR_LABELS_LONG.map((lbl, h) => (
+                    <option key={h} value={`h:${h}`}>
+                      Hour: {lbl}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+
+              {!drillFilterPeriod.startsWith('h:') && (
+                <select
+                  value={drillFilterMode}
+                  onChange={(e) => {
+                    setDrillFilterMode(e.target.value);
+                    if (!drillFilterEnabled) activateDrillFilter(true);
+                  }}
+                  aria-label="Threshold check rule"
+                  className={`px-2.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${pillBtnSecondary}`}
+                >
+                  <option value="period_total">Period Total Below (&lt;)</option>
+                  <option value="every_hour">Every Hour Below (&lt;)</option>
+                  <option value="any_hour">Any Hour Below (&lt;)</option>
+                </select>
+              )}
+
+              <label className="inline-flex items-center gap-1.5 font-semibold">
+                <span>{drillFilterPeriod.startsWith('h:') ? 'Below (<)' : ''}</span>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="0"
+                  value={drillFilterThreshold}
+                  onChange={(e) => {
+                    setDrillFilterThreshold(e.target.value);
+                    if (!drillFilterEnabled) activateDrillFilter(true);
+                  }}
+                  aria-label="Threshold kWh"
+                  className={`w-20 px-2.5 py-1 rounded-full border font-mono text-xs font-bold ${
+                    darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-white border-[#dcd8ce] text-[#1a1917]'
+                  }`}
+                />
+                <span className={mutedText}>kWh</span>
+              </label>
+
+              <div className="flex items-center gap-1">
+                {['0.5', '1', '5', '15'].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setDrillFilterThreshold(preset);
+                      activateDrillFilter(true);
+                    }}
+                    className={`px-2 py-0.5 rounded-full border text-[11px] font-mono font-semibold cursor-pointer ${
+                      drillFilterEnabled && drillFilterThreshold === preset
+                        ? 'bg-[#1a1917] text-white border-[#1a1917]'
+                        : pillBtnSecondary
+                    }`}
+                  >
+                    &lt;{preset}
+                  </button>
+                ))}
+              </div>
+
+              {drillFilterEnabled && (
+                <button
+                  type="button"
+                  onClick={() => activateDrillFilter(false)}
+                  className={`ml-auto px-2.5 py-1 rounded-full border text-[11px] font-semibold cursor-pointer ${pillBtnSecondary}`}
+                >
+                  Clear Filter
+                </button>
+              )}
+            </div>
+
+            {drillFilterEnabled && (
+              <div className="space-y-2 pt-1 border-t border-black/10 dark:border-slate-700">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span>
+                    <strong className="font-mono text-[#1f7a4c]">
+                      {drillFilterMatches.length} of {validRows.length} days
+                    </strong>{' '}
+                    in entire dataset match{' '}
+                    <strong className="font-mono">
+                      {drillFilterMetric.toUpperCase()}{' '}
+                      {drillFilterPeriod.startsWith('h:')
+                        ? `@ ${HOUR_LABELS_LONG[Number(drillFilterPeriod.slice(2))]}`
+                        : drillFilterMode === 'every_hour'
+                        ? '(every hr)'
+                        : drillFilterMode === 'any_hour'
+                        ? '(any hr)'
+                        : '(period total)'}{' '}
+                      &lt; {drillFilterThresholdNum ?? '?'} kWh
+                    </strong>
+                    {drillFilterPeriod !== 'all' && !drillFilterPeriod.startsWith('h:')
+                      ? ` during ${TIME_WINDOWS.find((w) => w.id === drillFilterPeriod)?.label || ''}`
+                      : ''}
+                    .
+                  </span>
+                  {drillFilterMatches.length > 0 && (
+                    <span className={`text-[11px] ${mutedText}`}>
+                      Click any matching day pill to inspect its 24 hours:
+                    </span>
+                  )}
+                </div>
+
+                {drillFilterMatches.length === 0 ? (
+                  <div className={`text-xs italic ${mutedText}`}>
+                    No days matched that filter — try increasing the kWh threshold or switching between Period Total / Any Hour.
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
+                    {drillFilterMatches.map((m) => {
+                      const isSel = m.row.date === selectedDayDetail.row.date;
+                      return (
+                        <button
+                          key={m.row.date}
+                          type="button"
+                          onClick={() => {
+                            setSelectedDate(m.row.date);
+                            if (drillFilterPeriod.startsWith('h:')) {
+                              setPlayHour(Number(drillFilterPeriod.slice(2)));
+                            }
+                          }}
+                          style={
+                            isSel
+                              ? { backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a', color: '#ffffff' }
+                              : undefined
+                          }
+                          className={`px-2.5 py-1 rounded-full border text-[11px] font-mono font-semibold cursor-pointer transition ${
+                            isSel ? 'border-transparent shadow-xs' : pillBtnSecondary
+                          }`}
+                        >
+                          {m.row.date} ({getDayNames(m.row.date).short}
+                          {m.row.temp_f != null ? ` · ${m.row.temp_f}°` : ''}) ·{' '}
+                          {drillFilterPeriod.startsWith('h:')
+                            ? `${m.periodTotal.toFixed(2)}`
+                            : `${m.periodTotal.toFixed(1)}`} kWh
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2">
             {selectedDayDetail.hours.map((hObj) => {
               const isPlayingHere = hObj.hour === playHour;
+              const inFilteredPeriod = drillFilterEnabled && drillFilterPeriodHours.includes(hObj.hour);
+              const hourMetricVal = drillFilterMetric === 'm01' ? hObj.m01 : hObj.m02;
+              const meetsHourFilter =
+                inFilteredPeriod && drillFilterThresholdNum !== null && hourMetricVal < drillFilterThresholdNum;
               return (
                 <button
                   key={hObj.hour}
@@ -1142,6 +1437,10 @@ export default function HourlySeasonalReportTab({
                   className={`text-left rounded-xl p-2.5 space-y-0.5 text-[11px] font-mono border transition cursor-pointer ${
                     isPlayingHere
                       ? 'ring-2 ring-[#2563eb] border-[#2563eb] scale-[1.02]'
+                      : meetsHourFilter
+                      ? 'ring-2 ring-[#059669] border-[#059669]'
+                      : inFilteredPeriod
+                      ? 'ring-1 ring-[#1e3a8a]/50 border-[#1e3a8a]/40'
                       : 'border-black/10 dark:border-slate-700'
                   }`}
                 >
@@ -1151,7 +1450,20 @@ export default function HourlySeasonalReportTab({
                   </div>
                   <div>M01: {hObj.m01.toFixed(2)} kWh</div>
                   <div>M02: {hObj.m02.toFixed(2)} kWh</div>
-                  <div className="opacity-85">Load: ~{hObj.edcEst.toFixed(2)}</div>
+                  <div className="opacity-85 flex items-center justify-between gap-1">
+                    <span>Load: ~{hObj.edcEst.toFixed(2)}</span>
+                    {inFilteredPeriod && (
+                      <span
+                        style={{
+                          backgroundColor: meetsHourFilter ? '#059669' : '#1e3a8a',
+                          color: '#ffffff',
+                        }}
+                        className="px-1 py-px rounded text-[9px] font-sans font-bold"
+                      >
+                        {meetsHourFilter ? '<Threshold' : 'Period'}
+                      </span>
+                    )}
+                  </div>
                 </button>
               );
             })}
