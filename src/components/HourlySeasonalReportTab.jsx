@@ -270,8 +270,10 @@ export default function HourlySeasonalReportTab({
   const [drillFilterEnabled, setDrillFilterEnabled] = useState(false);
   const [drillFilterMetric, setDrillFilterMetric] = useState('m01'); // 'm01' | 'm02'
   const [drillFilterPeriod, setDrillFilterPeriod] = useState('evening'); // 'all' | window.id | 'h:0'..'h:23'
-  const [drillFilterMode, setDrillFilterMode] = useState('period_total'); // 'period_total' | 'every_hour' | 'any_hour'
+  const [drillFilterMode, setDrillFilterMode] = useState('period_total'); // 'period_total' | 'period_total_above' | 'every_hour' | 'every_hour_above' | 'any_hour' | 'any_hour_above'
   const [drillFilterThreshold, setDrillFilterThreshold] = useState('5');
+  const drillFilterIsAbove = drillFilterMode.endsWith('_above');
+  const drillFilterBaseMode = drillFilterMode.replace(/_above$/, '');
 
   const drillFilterPeriodHours = useMemo(() => {
     if (drillFilterPeriod === 'all') {
@@ -295,7 +297,8 @@ export default function HourlySeasonalReportTab({
     if (drillFilterThresholdNum === null) return [];
     const idx = drillFilterMetric === 'm01' ? 0 : 1;
     const isSingleHour = drillFilterPeriod.startsWith('h:');
-    const mode = isSingleHour ? 'every_hour' : drillFilterMode;
+    const mode = isSingleHour ? 'every_hour' : drillFilterBaseMode;
+    const compare = (v) => (drillFilterIsAbove ? v > drillFilterThresholdNum : v < drillFilterThresholdNum);
     const matched = [];
     for (const row of validRows) {
       const vals = drillFilterPeriodHours.map((h) => Number((row.hourly[h] || [0, 0])[idx] || 0));
@@ -303,10 +306,10 @@ export default function HourlySeasonalReportTab({
       const avgVal = periodTotal / (vals.length || 1);
       const passes =
         mode === 'every_hour'
-          ? vals.every((v) => v < drillFilterThresholdNum)
+          ? vals.every(compare)
           : mode === 'any_hour'
-          ? vals.some((v) => v < drillFilterThresholdNum)
-          : periodTotal < drillFilterThresholdNum;
+          ? vals.some(compare)
+          : compare(periodTotal);
       if (passes) {
         matched.push({
           row,
@@ -318,7 +321,15 @@ export default function HourlySeasonalReportTab({
       }
     }
     return matched.reverse();
-  }, [validRows, drillFilterPeriodHours, drillFilterMetric, drillFilterMode, drillFilterThresholdNum, drillFilterPeriod]);
+  }, [
+    validRows,
+    drillFilterPeriodHours,
+    drillFilterMetric,
+    drillFilterBaseMode,
+    drillFilterIsAbove,
+    drillFilterThresholdNum,
+    drillFilterPeriod,
+  ]);
 
   const drillFilterMatchMap = useMemo(() => {
     return new Map(drillFilterMatches.map((m) => [m.row.date, m]));
@@ -1283,7 +1294,7 @@ export default function HourlySeasonalReportTab({
                 </optgroup>
               </select>
 
-              {!drillFilterPeriod.startsWith('h:') && (
+              {!drillFilterPeriod.startsWith('h:') ? (
                 <select
                   value={drillFilterMode}
                   onChange={(e) => {
@@ -1294,13 +1305,29 @@ export default function HourlySeasonalReportTab({
                   className={`px-2.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${pillBtnSecondary}`}
                 >
                   <option value="period_total">Period Total Below (&lt;)</option>
+                  <option value="period_total_above">Period Total Above (&gt;)</option>
                   <option value="every_hour">Every Hour Below (&lt;)</option>
+                  <option value="every_hour_above">Every Hour Above (&gt;)</option>
                   <option value="any_hour">Any Hour Below (&lt;)</option>
+                  <option value="any_hour_above">Any Hour Above (&gt;)</option>
+                </select>
+              ) : (
+                <select
+                  value={drillFilterIsAbove ? 'above' : 'below'}
+                  onChange={(e) => {
+                    const base = drillFilterBaseMode;
+                    setDrillFilterMode(e.target.value === 'above' ? `${base}_above` : base);
+                    if (!drillFilterEnabled) activateDrillFilter(true);
+                  }}
+                  aria-label="Hour comparison direction"
+                  className={`px-2.5 py-1.5 rounded-full border text-xs font-semibold cursor-pointer ${pillBtnSecondary}`}
+                >
+                  <option value="below">Below (&lt;)</option>
+                  <option value="above">Above (&gt;)</option>
                 </select>
               )}
 
               <label className="inline-flex items-center gap-1.5 font-semibold">
-                <span>{drillFilterPeriod.startsWith('h:') ? 'Below (<)' : ''}</span>
                 <input
                   type="number"
                   step="0.1"
@@ -1319,7 +1346,7 @@ export default function HourlySeasonalReportTab({
               </label>
 
               <div className="flex items-center gap-1">
-                {['0.5', '1', '5', '15'].map((preset) => (
+                {['0.5', '1', '5', '15', '25'].map((preset) => (
                   <button
                     key={preset}
                     type="button"
@@ -1333,7 +1360,8 @@ export default function HourlySeasonalReportTab({
                         : pillBtnSecondary
                     }`}
                   >
-                    &lt;{preset}
+                    {drillFilterIsAbove ? '>' : '<'}
+                    {preset}
                   </button>
                 ))}
               </div>
@@ -1361,12 +1389,12 @@ export default function HourlySeasonalReportTab({
                       {drillFilterMetric.toUpperCase()}{' '}
                       {drillFilterPeriod.startsWith('h:')
                         ? `@ ${HOUR_LABELS_LONG[Number(drillFilterPeriod.slice(2))]}`
-                        : drillFilterMode === 'every_hour'
+                        : drillFilterBaseMode === 'every_hour'
                         ? '(every hr)'
-                        : drillFilterMode === 'any_hour'
+                        : drillFilterBaseMode === 'any_hour'
                         ? '(any hr)'
                         : '(period total)'}{' '}
-                      &lt; {drillFilterThresholdNum ?? '?'} kWh
+                      {drillFilterIsAbove ? '>' : '<'} {drillFilterThresholdNum ?? '?'} kWh
                     </strong>
                     {drillFilterPeriod !== 'all' && !drillFilterPeriod.startsWith('h:')
                       ? ` during ${TIME_WINDOWS.find((w) => w.id === drillFilterPeriod)?.label || ''}`
@@ -1382,7 +1410,7 @@ export default function HourlySeasonalReportTab({
 
                 {drillFilterMatches.length === 0 ? (
                   <div className={`text-xs italic ${mutedText}`}>
-                    No days matched that filter — try increasing the kWh threshold or switching between Period Total / Any Hour.
+                    No days matched that filter — try adjusting the kWh threshold or switching Below (&lt;) / Above (&gt;).
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto pr-1">
@@ -1427,7 +1455,11 @@ export default function HourlySeasonalReportTab({
               const inFilteredPeriod = drillFilterEnabled && drillFilterPeriodHours.includes(hObj.hour);
               const hourMetricVal = drillFilterMetric === 'm01' ? hObj.m01 : hObj.m02;
               const meetsHourFilter =
-                inFilteredPeriod && drillFilterThresholdNum !== null && hourMetricVal < drillFilterThresholdNum;
+                inFilteredPeriod &&
+                drillFilterThresholdNum !== null &&
+                (drillFilterIsAbove
+                  ? hourMetricVal > drillFilterThresholdNum
+                  : hourMetricVal < drillFilterThresholdNum);
               return (
                 <button
                   key={hObj.hour}
@@ -1460,7 +1492,7 @@ export default function HourlySeasonalReportTab({
                         }}
                         className="px-1 py-px rounded text-[9px] font-sans font-bold"
                       >
-                        {meetsHourFilter ? '<Threshold' : 'Period'}
+                        {meetsHourFilter ? `${drillFilterIsAbove ? '>' : '<'}Threshold` : 'Period'}
                       </span>
                     )}
                   </div>
