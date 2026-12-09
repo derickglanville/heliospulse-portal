@@ -1,8 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { RefreshCw, FolderOpen, FileText, ChevronDown, ChevronUp, ArrowRight } from 'lucide-react';
-
-// Year 1 fixed monthly SunRun lease payment (with 5% ACH discount) from SunRun Solar Contract.pdf
-const SUNRUN_MONTHLY_LEASE_USD = 153.19;
+import { buildBillingPeriodAnalysis, SUNRUN_MONTHLY_LEASE_USD } from '../utils/sunrunSavingsAnalysis.js';
 
 export default function NysegMonthlyBillsTab({
   moreBillsData,
@@ -29,88 +27,10 @@ export default function NysegMonthlyBillsTab({
   const creditHistoryDesc = useMemo(() => [...creditHistory].reverse(), [creditHistory]);
   const projection = moreBillsData?.next_bill_projection || null;
 
-  const historicalRowsWithCounterfactual = useMemo(() => {
-    const authBills = bills.filter((b) => b.is_authoritative);
-    return historicalRows.map((row) => {
-      const actualCharges = Number(row.charges || 0);
-      const matchedBill = authBills.find(
-        (b) => b.billing_start_date === row.billing_start_date && b.billing_end_date === row.billing_end_date
-      );
-      const miscCharges = Number(matchedBill?.miscellaneous_charges ?? 0);
-      if (!row.imported) {
-        const totalWithMisc = Number((actualCharges + miscCharges).toFixed(2));
-        return {
-          ...row,
-          solarKwh: 0,
-          m01Kwh: Number(row.usage_kwh || 0),
-          m02Kwh: 0,
-          edcKwh: Number(row.usage_kwh || 0),
-          miscCharges,
-          sunrunCharge: 0,
-          totalCombinedCharges: totalWithMisc,
-          withoutSolarCharges: totalWithMisc,
-          nysegSavings: 0,
-          netSavingsWithSunrun: 0,
-          remainingBankKwh: null,
-          formulaTitle: `Pre-solar NYSEG actual charges: $${actualCharges.toFixed(2)}${miscCharges > 0 ? ` + $${miscCharges.toFixed(2)} misc = $${totalWithMisc.toFixed(2)}` : ''}`,
-        };
-      }
-      const periodDaily = solarRows.filter(
-        (d) => d.date >= row.billing_start_date && d.date <= row.billing_end_date
-      );
-      const solarKwh = periodDaily.reduce((acc, d) => acc + Number(d.solar_kwh || 0), 0);
-      const m01 = Number(matchedBill?.imported_kwh ?? row.usage_kwh ?? 0);
-      const m02 = Number(matchedBill?.exported_kwh ?? 0);
-      const days =
-        Number(matchedBill?.days_in_period) ||
-        Math.max(1, Math.round((new Date(`${row.billing_end_date}T12:00:00Z`) - new Date(`${row.billing_start_date}T12:00:00Z`)) / 86400000) + 1);
-      const edcKwh = Math.max(0, solarKwh + m01 - m02);
-      const withoutSolarCharges = Number((edcKwh * 0.24 + days * 0.8546).toFixed(2));
-      const nysegSavings = Number(Math.max(0, withoutSolarCharges - actualCharges).toFixed(2));
-      const sunrunCharge = SUNRUN_MONTHLY_LEASE_USD;
-      const totalCombinedCharges = Number((actualCharges + sunrunCharge).toFixed(2));
-      const netSavingsWithSunrun = Number((withoutSolarCharges - totalCombinedCharges).toFixed(2));
-      return {
-        ...row,
-        solarKwh,
-        m01Kwh: m01,
-        m02Kwh: m02,
-        edcKwh,
-        miscCharges,
-        sunrunCharge,
-        totalCombinedCharges,
-        withoutSolarCharges,
-        nysegSavings,
-        netSavingsWithSunrun,
-        remainingBankKwh: matchedBill?.remaining_excess_generation_kwh ?? null,
-        formulaTitle: `Total Home Used (EDC): ${edcKwh.toFixed(1)} kWh (${solarKwh.toFixed(1)} solar + ${m01} M01 − ${m02} M02) × $0.24 + ${days}d × $0.8546/d = $${withoutSolarCharges.toFixed(2)} vs. $${actualCharges.toFixed(2)} NYSEG (+ $${miscCharges.toFixed(2)} misc) + $${sunrunCharge.toFixed(2)} SunRun`,
-      };
-    });
-  }, [historicalRows, bills, solarRows]);
-
-  const historicalPostSolarTotals = useMemo(() => {
-    const postRows = historicalRowsWithCounterfactual.filter((r) => r.imported);
-    const totalEdc = postRows.reduce((a, r) => a + r.edcKwh, 0);
-    const totalWithoutSolar = postRows.reduce((a, r) => a + r.withoutSolarCharges, 0);
-    const totalNyseg = postRows.reduce((a, r) => a + Number(r.charges || 0), 0);
-    const totalSunrun = postRows.reduce((a, r) => a + r.sunrunCharge, 0);
-    const totalCombined = totalNyseg + totalSunrun;
-    const bankKwh = Number(moreBillsData?.current_credit_bank_kwh ?? 0);
-    const bankValue = bankKwh * 0.24;
-    return {
-      count: postRows.length,
-      totalEdc,
-      totalWithoutSolar,
-      totalNyseg,
-      totalSunrun,
-      totalCombined,
-      totalNysegSaved: Math.max(0, totalWithoutSolar - totalNyseg),
-      totalNetSavingsWithSunrun: totalWithoutSolar - totalCombined,
-      bankKwh,
-      bankValue,
-      totalEconomicGain: (totalWithoutSolar - totalCombined) + bankValue,
-    };
-  }, [historicalRowsWithCounterfactual, moreBillsData]);
+  const { rows: historicalRowsWithCounterfactual, postTotals: historicalPostSolarTotals } = useMemo(
+    () => buildBillingPeriodAnalysis(moreBillsData, solarRows),
+    [moreBillsData, solarRows]
+  );
 
   const filteredBills = useMemo(() => {
     if (billFilter === 'authoritative') return bills.filter((b) => b.is_authoritative);

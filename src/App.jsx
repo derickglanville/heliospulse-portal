@@ -13,6 +13,7 @@ import solarHomeSideImg from './assets/solar-home-side.png';
 import solarFarmSideImg from './assets/solar-farm-side.png';
 import EnergyCostChartsTab from './components/EnergyCostChartsTab.jsx';
 import NysegMonthlyBillsTab from './components/NysegMonthlyBillsTab.jsx';
+import SunrunSavingsAnalysisTab from './components/SunrunSavingsAnalysisTab.jsx';
 import EnhancementsTab from './components/EnhancementsTab.jsx';
 import HourlySeasonalReportTab from './components/HourlySeasonalReportTab.jsx';
 import initialSolarEnhancements from './data/solarEnhancements.json';
@@ -73,6 +74,7 @@ const TOP_MENU_ITEMS = [
   { id: 'distribution', label: 'Energy Distribution' },
   { id: 'charts', label: 'Comparison & Cost' },
   { id: 'bills', label: 'NYSEG Monthly Bills' },
+  { id: 'savings_analysis', label: 'Savings Analysis' },
   { id: 'estimator', label: 'Credit forecaster' },
   { id: 'monthly', label: 'Production by month' },
   { id: 'savings', label: 'Solar savings' },
@@ -4217,6 +4219,21 @@ function HeliosPulsePortalInner() {
             subPanelBg={subPanelBg}
             mutedText={mutedText}
             trackBg={trackBg}
+            dividerBorder={dividerBorder}
+            pillBtnSecondary={pillBtnSecondary}
+          />
+        )}
+
+        {/* TAB: SUNRUN & NYSEG SAVINGS ANALYSIS */}
+        {activeTab === 'savings_analysis' && (
+          <SunrunSavingsAnalysisTab
+            moreBillsData={moreBillsData}
+            solarRows={solarRows}
+            darkMode={darkMode}
+            cardBg={cardBg}
+            calloutBg={calloutBg}
+            subPanelBg={subPanelBg}
+            mutedText={mutedText}
             dividerBorder={dividerBorder}
             pillBtnSecondary={pillBtnSecondary}
           />
