@@ -19,6 +19,8 @@ import {
   ChevronRight,
   Home,
   Filter,
+  Maximize2,
+  X,
 } from 'lucide-react';
 
 const RATE_PER_KWH = 0.24;
@@ -272,6 +274,8 @@ export default function HourlySeasonalReportTab({
   const [drillFilterPeriod, setDrillFilterPeriod] = useState('evening'); // 'all' | window.id | 'h:0'..'h:23'
   const [drillFilterMode, setDrillFilterMode] = useState('period_total'); // 'period_total' | 'period_total_above' | 'every_hour' | 'every_hour_above' | 'any_hour' | 'any_hour_above'
   const [drillFilterThreshold, setDrillFilterThreshold] = useState('5');
+  const [drillMatchesPopOut, setDrillMatchesPopOut] = useState(false);
+  const [drillPopSortBy, setDrillPopSortBy] = useState('date_desc'); // 'date_desc' | 'val_desc' | 'val_asc'
   const drillFilterIsAbove = drillFilterMode.endsWith('_above');
   const drillFilterBaseMode = drillFilterMode.replace(/_above$/, '');
 
@@ -1402,9 +1406,23 @@ export default function HourlySeasonalReportTab({
                     .
                   </span>
                   {drillFilterMatches.length > 0 && (
-                    <span className={`text-[11px] ${mutedText}`}>
-                      Click any matching day pill to inspect its 24 hours:
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className={`text-[11px] ${mutedText}`}>
+                        Click any matching day pill to inspect its 24 hours:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setDrillMatchesPopOut(true)}
+                        style={{
+                          backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a',
+                          color: '#ffffff',
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer hover:opacity-90 transition shadow-xs"
+                      >
+                        <Maximize2 className="w-3 h-3" />
+                        <span>Pop Out ({drillFilterMatches.length})</span>
+                      </button>
+                    </div>
                   )}
                 </div>
 
@@ -1927,6 +1945,194 @@ export default function HourlySeasonalReportTab({
                     </span>
                   </div>
                 )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* POP-OUT MODAL FOR DATASET FILTER MATCHES */}
+      {drillMatchesPopOut && drillFilterEnabled && (() => {
+        const sortedMatches = [...drillFilterMatches].sort((a, b) => {
+          if (drillPopSortBy === 'val_desc') return b.periodTotal - a.periodTotal;
+          if (drillPopSortBy === 'val_asc') return a.periodTotal - b.periodTotal;
+          return b.row.date.localeCompare(a.row.date);
+        });
+        const periodTitle = drillFilterPeriod.startsWith('h:')
+          ? `Hour ${HOUR_LABELS_LONG[Number(drillFilterPeriod.slice(2))]}`
+          : drillFilterPeriod === 'all'
+          ? 'Full Day (24h)'
+          : TIME_WINDOWS.find((w) => w.id === drillFilterPeriod)?.label || drillFilterPeriod;
+
+        const handleExportFilteredCsv = () => {
+          const lines = [
+            'Date,Day,Temp_F,Solar_kWh,Period_Metric,Period_Total_kWh,Min_Hr_kWh,Avg_Hr_kWh,Max_Hr_kWh,Day_M01_kWh,Day_M02_kWh',
+          ];
+          for (const m of sortedMatches) {
+            lines.push(
+              [
+                m.row.date,
+                getDayNames(m.row.date).short,
+                m.row.temp_f ?? '',
+                Number(m.row.solar_kwh || 0).toFixed(3),
+                `${drillFilterMetric.toUpperCase()} (${periodTitle})`,
+                m.periodTotal.toFixed(3),
+                m.minVal.toFixed(3),
+                m.avgVal.toFixed(3),
+                m.maxVal.toFixed(3),
+                Number(m.row.m01_import_kwh || 0).toFixed(3),
+                Number(m.row.m02_export_kwh || 0).toFixed(3),
+              ].join(',')
+            );
+          }
+          const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `nyseg_filtered_${drillFilterMetric}_${drillFilterPeriod.replace(':', '')}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+        };
+
+        return (
+          <div
+            onClick={() => setDrillMatchesPopOut(false)}
+            className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className={`w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${cardBg}`}
+            >
+              <div className={`px-5 py-4 border-b ${dividerBorder} space-y-3`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className={`text-[10.5px] font-bold uppercase tracking-wider ${mutedText}`}>
+                      Dataset-Wide Threshold Filter Results
+                    </div>
+                    <h3 className="text-base sm:text-lg font-bold tracking-tight mt-0.5">
+                      {drillFilterMatches.length} of {validRows.length} Days Match · {drillFilterMetric.toUpperCase()}{' '}
+                      {drillFilterIsAbove ? '>' : '<'} {drillFilterThresholdNum ?? '?'} kWh ({periodTitle})
+                    </h3>
+                    <p className={`text-xs mt-0.5 ${mutedText}`}>
+                      Click any row to jump to that day in Single-Day NYSEG Hourly Drilldown.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDrillMatchesPopOut(false)}
+                    aria-label="Close matching days pop-out"
+                    className={`p-1.5 rounded-full border cursor-pointer shrink-0 ${pillBtnSecondary}`}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                    {[
+                      { id: 'date_desc', label: 'Newest First' },
+                      { id: 'val_asc', label: 'Lowest kWh' },
+                      { id: 'val_desc', label: 'Highest kWh' },
+                    ].map((s) => (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setDrillPopSortBy(s.id)}
+                        style={
+                          drillPopSortBy === s.id
+                            ? { backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a', color: '#ffffff' }
+                            : undefined
+                        }
+                        className={`px-3 py-1 rounded-full border font-semibold cursor-pointer transition ${
+                          drillPopSortBy === s.id ? 'border-transparent' : pillBtnSecondary
+                        }`}
+                      >
+                        {s.label}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleExportFilteredCsv}
+                    className={`px-3 py-1 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer ${pillBtnSecondary}`}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export Matches CSV</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="overflow-y-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead
+                    className={`sticky top-0 z-10 border-b ${dividerBorder} ${
+                      darkMode ? 'bg-slate-950 text-slate-200' : 'bg-[#efece4] text-[#1a1917]'
+                    } text-xs font-bold`}
+                  >
+                    <tr>
+                      <th className="py-2.5 px-4">Date</th>
+                      <th className="py-2.5 px-3 text-right">Temp</th>
+                      <th className="py-2.5 px-3 text-right">Solar</th>
+                      <th className="py-2.5 px-3 text-right">
+                        {drillFilterMetric.toUpperCase()} ({drillFilterPeriod.startsWith('h:') ? 'Hour' : 'Period'})
+                      </th>
+                      <th className="py-2.5 px-3 text-right">Min / Avg / Max Hr</th>
+                      <th className="py-2.5 px-4 text-right">Day M01 / M02</th>
+                    </tr>
+                  </thead>
+                  <tbody className={`divide-y ${dividerBorder} text-xs`}>
+                    {sortedMatches.map((m) => {
+                      const isSel = m.row.date === selectedDayDetail?.row?.date;
+                      return (
+                        <tr
+                          key={m.row.date}
+                          onClick={() => {
+                            setSelectedDate(m.row.date);
+                            if (drillFilterPeriod.startsWith('h:')) {
+                              setPlayHour(Number(drillFilterPeriod.slice(2)));
+                            }
+                            setDrillMatchesPopOut(false);
+                          }}
+                          className={`cursor-pointer transition ${
+                            isSel
+                              ? darkMode
+                                ? 'bg-sky-900/40'
+                                : 'bg-[#dbeafe]'
+                              : darkMode
+                              ? 'hover:bg-slate-800/40'
+                              : 'hover:bg-[#faf8f4]'
+                          }`}
+                        >
+                          <td className="py-2.5 px-4 font-mono font-semibold">
+                            <span>{m.row.date}</span>{' '}
+                            <span className={`font-sans text-[11px] ${mutedText}`}>
+                              ({getDayNames(m.row.date).short})
+                            </span>
+                          </td>
+                          <td className={`py-2.5 px-3 text-right font-mono ${mutedText}`}>
+                            {m.row.temp_f != null ? `${m.row.temp_f}°F` : '—'}
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-mono font-semibold text-[#e07a16]">
+                            {Number(m.row.solar_kwh || 0).toFixed(1)} kWh
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-mono font-bold text-[#1f7a4c]">
+                            {drillFilterPeriod.startsWith('h:')
+                              ? `${m.periodTotal.toFixed(2)} kWh`
+                              : `${m.periodTotal.toFixed(1)} kWh`}
+                          </td>
+                          <td className={`py-2.5 px-3 text-right font-mono ${mutedText}`}>
+                            {m.minVal.toFixed(2)} / {m.avgVal.toFixed(2)} / {m.maxVal.toFixed(2)}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono">
+                            <span className="text-[#dc2626]">{Number(m.row.m01_import_kwh || 0).toFixed(1)}</span>
+                            <span className={`mx-1 ${mutedText}`}>/</span>
+                            <span className="text-[#059669]">{Number(m.row.m02_export_kwh || 0).toFixed(1)}</span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
             </div>
           </div>
