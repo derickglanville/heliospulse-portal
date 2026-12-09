@@ -10,6 +10,9 @@ import {
   Calendar,
   ExternalLink,
   X,
+  HelpCircle,
+  Thermometer,
+  Gauge,
 } from 'lucide-react';
 import {
   buildBillingPeriodAnalysis,
@@ -17,6 +20,19 @@ import {
   NYSEG_BASE_RATE_PER_KWH,
   NYSEG_HIST_DAILY_BASE_FEE,
 } from '../utils/sunrunSavingsAnalysis.js';
+
+// Verified meter read type (A = Actual, E = Estimate) & avg outdoor temp from NYSEG pre-solar PDFs & meter CSV
+const PRE_SOLAR_METER_META = {
+  '2025-11-04': { readType: 'A (Actual)', avgTempF: 52, note: 'Reversal after prior E read' },
+  '2025-12-05': { readType: 'E (Estimate)', avgTempF: 40, note: 'Overestimated winter read' },
+  '2026-01-06': { readType: 'A (Actual)', avgTempF: 29, note: 'Actual below Dec E despite 29°F' },
+  '2026-02-04': { readType: 'E (Estimate)', avgTempF: 25, note: 'Underestimated during 25°F freeze' },
+  '2026-03-03': { readType: 'A (Actual)', avgTempF: 28, note: 'Catch-up adding unbilled Feb cold heat' },
+  '2026-04-06': { readType: 'E (Estimate)', avgTempF: 45, note: 'Estimated cycle' },
+  '2026-05-05': { readType: 'A (Actual)', avgTempF: 52, note: 'Actual spring read' },
+  '2026-06-04': { readType: 'E (Estimate)', avgTempF: 61, note: 'Overestimated prior to meter swap' },
+  '2026-07-15': { readType: 'Smart Swap', avgTempF: 71, note: '118 kWh true-up (−$1,151.52 adj) + cutover' },
+};
 
 function formatShortPeriod(start, end) {
   if (!start || !end) return '';
@@ -58,6 +74,12 @@ export default function SunrunSavingsAnalysisTab({
     yoyComparisons[0]?.key || ''
   );
   const [showPreSolarPopout, setShowPreSolarPopout] = useState(false);
+  const [preSolarModalTab, setPreSolarModalTab] = useState('table'); // 'table' | 'analysis'
+
+  const openPreSolarModal = (tab = 'table') => {
+    setPreSolarModalTab(tab);
+    setShowPreSolarPopout(true);
+  };
 
   const activeYoy = useMemo(() => {
     return (
@@ -457,19 +479,34 @@ export default function SunrunSavingsAnalysisTab({
                 <th className="py-3 px-4 text-right align-top">
                   <div>Total kWh Used (EDC)</div>
                   {preSolarRows.length > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => setShowPreSolarPopout(true)}
-                      title="Open pop-out showing monthly EDC prior to solar"
-                      style={{
-                        backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a',
-                        color: '#ffffff',
-                      }}
-                      className="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer hover:opacity-90 transition shadow-xs"
-                    >
-                      <span>Pre-Solar EDC ({preSolarRows.length}m)</span>
-                      <ExternalLink className="w-2.5 h-2.5" />
-                    </button>
+                    <div className="mt-1 flex flex-wrap justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => openPreSolarModal('table')}
+                        title="Open pop-out showing monthly EDC prior to solar"
+                        style={{
+                          backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a',
+                          color: '#ffffff',
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer hover:opacity-90 transition shadow-xs"
+                      >
+                        <span>Pre-Solar EDC ({preSolarRows.length}m)</span>
+                        <ExternalLink className="w-2.5 h-2.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openPreSolarModal('analysis')}
+                        title="See why monthly EDC was higher prior to solar"
+                        style={{
+                          backgroundColor: darkMode ? '#92400e' : '#c25e00',
+                          color: '#ffffff',
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold cursor-pointer hover:opacity-90 transition shadow-xs"
+                      >
+                        <HelpCircle className="w-2.5 h-2.5" />
+                        <span>Why Higher?</span>
+                      </button>
+                    </div>
                   )}
                 </th>
                 <th className="py-3 px-4 text-right align-top">Est. Without Solar</th>
@@ -563,7 +600,7 @@ export default function SunrunSavingsAnalysisTab({
         </div>
       </div>
 
-      {/* PRE-SOLAR MONTHLY EDC POP-OUT MODAL */}
+      {/* PRE-SOLAR MONTHLY EDC + WHY HIGHER POP-OUT MODAL */}
       {showPreSolarPopout && (
         <div
           onClick={() => setShowPreSolarPopout(false)}
@@ -571,97 +608,238 @@ export default function SunrunSavingsAnalysisTab({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${cardBg}`}
+            className={`w-full max-w-3xl max-h-[88vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${cardBg}`}
           >
-            <div className={`px-5 py-4 border-b ${dividerBorder} flex items-start justify-between gap-3`}>
-              <div>
-                <div className={`text-[10.5px] font-bold uppercase tracking-wider ${mutedText}`}>
-                  Pre-Solar Household Consumption Baseline
+            <div className={`px-5 py-4 border-b ${dividerBorder} space-y-3`}>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className={`text-[10.5px] font-bold uppercase tracking-wider ${mutedText}`}>
+                    Pre-Solar Household Consumption Baseline
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold tracking-tight mt-0.5">
+                    {preSolarModalTab === 'analysis'
+                      ? 'Why Monthly EDC Was Higher Prior to Solar'
+                      : `Monthly EDC Prior to SunRun Solar (${preSolarTotals.count} Cycles)`}
+                  </h3>
+                  <p className={`text-xs mt-0.5 ${mutedText}`}>
+                    Avg before solar:{' '}
+                    <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>
+                      {preSolarTotals.avgEdc.toFixed(0)} kWh/mo
+                    </strong>{' '}
+                    vs. post-solar:{' '}
+                    <strong className="text-[#1f7a4c]">
+                      {postTotals.count > 0 ? (postTotals.totalEdc / postTotals.count).toFixed(0) : '0'} kWh/mo
+                    </strong>
+                    .
+                  </p>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold tracking-tight mt-0.5">
-                  Monthly EDC Prior to SunRun Solar ({preSolarTotals.count} Cycles)
-                </h3>
-                <p className={`text-xs mt-0.5 ${mutedText}`}>
-                  Before rooftop solar activation (Jul 2026), 100% of household consumption (EDC) came directly from NYSEG grid imports. Avg:{' '}
-                  <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>
-                    {preSolarTotals.avgEdc.toFixed(0)} kWh/mo
-                  </strong>{' '}
-                  vs.{' '}
-                  <strong className="text-[#1f7a4c]">
-                    {postTotals.count > 0 ? (postTotals.totalEdc / postTotals.count).toFixed(0) : '0'} kWh/mo
-                  </strong>{' '}
-                  post-solar.
-                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowPreSolarPopout(false)}
+                  aria-label="Close Pre-Solar EDC pop-out"
+                  className={`p-1.5 rounded-full border cursor-pointer shrink-0 ${pillBtnSecondary}`}
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowPreSolarPopout(false)}
-                aria-label="Close Pre-Solar EDC pop-out"
-                className={`p-1.5 rounded-full border cursor-pointer shrink-0 ${pillBtnSecondary}`}
-              >
-                <X className="w-4 h-4" />
-              </button>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPreSolarModalTab('table')}
+                  style={
+                    preSolarModalTab === 'table'
+                      ? { backgroundColor: darkMode ? '#1d4ed8' : '#1e3a8a', color: '#ffffff' }
+                      : undefined
+                  }
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border cursor-pointer transition ${
+                    preSolarModalTab === 'table' ? 'border-transparent' : pillBtnSecondary
+                  }`}
+                >
+                  Monthly EDC Table ({preSolarTotals.count})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreSolarModalTab('analysis')}
+                  style={
+                    preSolarModalTab === 'analysis'
+                      ? { backgroundColor: darkMode ? '#92400e' : '#c25e00', color: '#ffffff' }
+                      : undefined
+                  }
+                  className={`px-3 py-1 rounded-full text-xs font-semibold border inline-flex items-center gap-1 cursor-pointer transition ${
+                    preSolarModalTab === 'analysis' ? 'border-transparent' : pillBtnSecondary
+                  }`}
+                >
+                  <HelpCircle className="w-3.5 h-3.5" />
+                  <span>Why Was EDC Higher?</span>
+                </button>
+              </div>
             </div>
 
-            <div className="overflow-y-auto">
-              <table className="w-full text-left border-collapse">
-                <thead className={`sticky top-0 z-10 border-b ${dividerBorder} ${darkMode ? 'bg-slate-950 text-slate-200' : 'bg-[#efece4] text-[#1a1917]'} text-xs font-bold`}>
-                  <tr>
-                    <th className="py-2.5 px-4">Month</th>
-                    <th className="py-2.5 px-4 text-right">Monthly EDC</th>
-                    <th className="py-2.5 px-4 text-right">Daily Avg</th>
-                    <th className="py-2.5 px-4 text-right">NYSEG Bill</th>
-                  </tr>
-                </thead>
-                <tbody className={`divide-y ${dividerBorder} text-xs`}>
-                  {preSolarRows.map((r) => {
-                    const barPct = Math.max(6, Math.round((r.edcKwh / preSolarTotals.maxEdc) * 100));
-                    return (
-                      <tr
-                        key={`${r.month_label}-${r.billing_end_date}`}
-                        className={darkMode ? 'hover:bg-slate-800/35' : 'hover:bg-[#faf8f4]'}
-                      >
-                        <td className="py-2.5 px-4">
-                          <div className="font-semibold">{r.month_label}</div>
-                          <div className={`text-[10.5px] font-mono ${mutedText}`}>
-                            {r.billing_start_date} → {r.billing_end_date} ({r.days}d)
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-4 text-right font-mono">
-                          <div className="font-bold">{r.edcKwh.toLocaleString()} kWh</div>
-                          <div className="mt-1 ml-auto w-24 h-1.5 rounded-full bg-black/10 overflow-hidden">
-                            <div
-                              style={{ width: `${barPct}%` }}
-                              className="h-full rounded-full bg-[#e07a16]"
-                            />
-                          </div>
-                        </td>
-                        <td className={`py-2.5 px-4 text-right font-mono ${mutedText}`}>
-                          {r.edcPerDay.toFixed(1)} kWh/d
-                        </td>
-                        <td className="py-2.5 px-4 text-right font-mono font-semibold">
-                          ${r.totalWithMisc.toFixed(2)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-                <tfoot>
-                  <tr className={`border-t-2 font-mono font-bold text-xs ${dividerBorder} ${darkMode ? 'bg-slate-950 text-slate-100' : 'bg-[#efece4]/70 text-[#1a1917]'}`}>
-                    <td className="py-3 px-4 font-sans">
-                      {preSolarTotals.count}-Cycle Total (Avg {preSolarTotals.avgEdc.toFixed(0)} kWh/mo)
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      {preSolarTotals.totalEdc.toLocaleString()} kWh
-                    </td>
-                    <td className={`py-3 px-4 text-right ${mutedText}`}>—</td>
-                    <td className="py-3 px-4 text-right">
-                      ${preSolarTotals.totalCharges.toFixed(2)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
+            {preSolarModalTab === 'table' ? (
+              <div className="overflow-y-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead className={`sticky top-0 z-10 border-b ${dividerBorder} ${darkMode ? 'bg-slate-950 text-slate-200' : 'bg-[#efece4] text-[#1a1917]'} text-xs font-bold`}>
+                    <tr>
+                      <th className="py-2.5 px-4">Month</th>
+                      <th className="py-2.5 px-4">Read / Avg Temp</th>
+                      <th className="py-2.5 px-4 text-right">Monthly EDC</th>
+                      <th className="py-2.5 px-4 text-right">Daily Avg</th>
+                      <th className="py-2.5 px-4 text-right">NYSEG Bill</th>
+                    </tr>
+                  </thead>
+                  <tbody className={`divide-y ${dividerBorder} text-xs`}>
+                    {preSolarRows.map((r) => {
+                      const barPct = Math.max(6, Math.round((r.edcKwh / preSolarTotals.maxEdc) * 100));
+                      const meta = PRE_SOLAR_METER_META[r.billing_end_date];
+                      const isEst = meta?.readType?.startsWith('E');
+                      return (
+                        <tr
+                          key={`${r.month_label}-${r.billing_end_date}`}
+                          title={meta?.note || ''}
+                          className={darkMode ? 'hover:bg-slate-800/35' : 'hover:bg-[#faf8f4]'}
+                        >
+                          <td className="py-2.5 px-4">
+                            <div className="font-semibold">{r.month_label}</div>
+                            <div className={`text-[10.5px] font-mono ${mutedText}`}>
+                              {r.billing_start_date} → {r.billing_end_date} ({r.days}d)
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-4">
+                            {meta ? (
+                              <div className="space-y-0.5">
+                                <span
+                                  className={`inline-block px-1.5 py-px rounded text-[10px] font-semibold ${
+                                    isEst
+                                      ? 'bg-[#e07a16]/15 text-[#b45309]'
+                                      : 'bg-[#1f7a4c]/12 text-[#1f7a4c]'
+                                  }`}
+                                >
+                                  {meta.readType}
+                                </span>
+                                <span className={`ml-1.5 font-mono text-[11px] ${mutedText}`}>
+                                  {meta.avgTempF}°F
+                                </span>
+                                <div className={`text-[10px] ${mutedText}`}>{meta.note}</div>
+                              </div>
+                            ) : (
+                              '—'
+                            )}
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono">
+                            <div className="font-bold">{r.edcKwh.toLocaleString()} kWh</div>
+                            <div className="mt-1 ml-auto w-24 h-1.5 rounded-full bg-black/10 overflow-hidden">
+                              <div
+                                style={{ width: `${barPct}%` }}
+                                className="h-full rounded-full bg-[#e07a16]"
+                              />
+                            </div>
+                          </td>
+                          <td className={`py-2.5 px-4 text-right font-mono ${mutedText}`}>
+                            {r.edcPerDay.toFixed(1)} kWh/d
+                          </td>
+                          <td className="py-2.5 px-4 text-right font-mono font-semibold">
+                            ${r.totalWithMisc.toFixed(2)}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  <tfoot>
+                    <tr className={`border-t-2 font-mono font-bold text-xs ${dividerBorder} ${darkMode ? 'bg-slate-950 text-slate-100' : 'bg-[#efece4]/70 text-[#1a1917]'}`}>
+                      <td colSpan={2} className="py-3 px-4 font-sans">
+                        {preSolarTotals.count}-Cycle Total (Avg {preSolarTotals.avgEdc.toFixed(0)} kWh/mo)
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        {preSolarTotals.totalEdc.toLocaleString()} kWh
+                      </td>
+                      <td className={`py-3 px-4 text-right ${mutedText}`}>—</td>
+                      <td className="py-3 px-4 text-right">
+                        ${preSolarTotals.totalCharges.toFixed(2)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            ) : (
+              <div className="overflow-y-auto p-5 space-y-4 text-xs sm:text-[13px]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className={`rounded-xl p-3.5 ${calloutBg}`}>
+                    <div className={`text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
+                      Winter Heating (Dec–Mar)
+                    </div>
+                    <div className="text-lg font-bold font-mono mt-0.5 text-[#2563eb]">
+                      2,208 kWh/mo
+                    </div>
+                    <div className={`text-[11px] mt-0.5 ${mutedText}`}>
+                      Avg outdoor temp 25°F–40°F across 4 winter cycles (8,830 kWh total)
+                    </div>
+                  </div>
+                  <div className={`rounded-xl p-3.5 ${calloutBg}`}>
+                    <div className={`text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
+                      Same-Season Baseline (Aug–Oct 2025)
+                    </div>
+                    <div className="text-lg font-bold font-mono mt-0.5">
+                      912 kWh/mo
+                    </div>
+                    <div className={`text-[11px] mt-0.5 ${mutedText}`}>
+                      vs. 853 kWh/mo in Aug–Oct 2026 (−6.5% change in non-winter load)
+                    </div>
+                  </div>
+                  <div className={`rounded-xl p-3.5 ${calloutBg}`}>
+                    <div className={`text-[10px] font-bold uppercase tracking-wider ${mutedText}`}>
+                      Smoothed May–Jul 2026
+                    </div>
+                    <div className="text-lg font-bold font-mono mt-0.5 text-[#e07a16]">
+                      1,016 kWh/mo
+                    </div>
+                    <div className={`text-[11px] mt-0.5 ${mutedText}`}>
+                      Jun 1,913 (Est) + Jul 537 true-up averaged cleanly after smart swap
+                    </div>
+                  </div>
+                </div>
+
+                <div className={`rounded-xl border p-4 space-y-2 ${dividerBorder} ${subPanelBg}`}>
+                  <div className="font-bold flex items-center gap-1.5 text-sm">
+                    <Gauge className="w-4 h-4 text-[#e07a16]" />
+                    <span>1. Alternating Estimate (E) &rarr; Actual (A) Meter Catch-Up Spikes</span>
+                  </div>
+                  <p className={`leading-relaxed ${mutedText}`}>
+                    Before NYSEG installed your bidirectional smart meter in July 2026, the legacy meter alternated between <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>Estimated (E)</strong> and <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>Actual (A)</strong> reads every other month, creating sharp sawtooth distortions in individual bills:
+                  </p>
+                  <ul className={`list-disc pl-5 space-y-1 ${mutedText}`}>
+                    <li>
+                      <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>Dec 2025 (2,296 kWh · E) vs. Jan 2026 (1,955 kWh · A):</strong> NYSEG overestimated Dec at 40°F, so Jan billed fewer kWh despite being 11°F colder (29°F avg).
+                    </li>
+                    <li>
+                      <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>Feb 2026 (1,419 kWh · E) &rarr; Mar 2026 (3,160 kWh · A):</strong> NYSEG underestimated freezing Feb (25°F avg), then pushed all the unbilled winter usage into a 3,160 kWh ($852.35) actual catch-up in March.
+                    </li>
+                    <li>
+                      <strong className={darkMode ? 'text-slate-100' : 'text-[#1a1917]'}>Jun 2026 (1,913 kWh · E) &rarr; Jul 2026 (118 kWh pre-swap):</strong> June was overestimated, triggering a −$1,151.52 true-up reversal when the smart meter was swapped on July 1.
+                    </li>
+                  </ul>
+                </div>
+
+                <div className={`rounded-xl border p-4 space-y-2 ${dividerBorder} ${subPanelBg}`}>
+                  <div className="font-bold flex items-center gap-1.5 text-sm">
+                    <Thermometer className="w-4 h-4 text-[#2563eb]" />
+                    <span>2. Peak Winter Heating Temperatures (25°F–40°F vs. 47.7°F Nov–Dec 2026)</span>
+                  </div>
+                  <p className={`leading-relaxed ${mutedText}`}>
+                    Your heaviest pre-solar bills reflect cold New York winter months when electric heating and DuctlessAire demand run continuously: <strong className="font-mono">40°F</strong> (Dec 2025), <strong className="font-mono">29°F</strong> (Jan 2026), <strong className="font-mono">25°F</strong> (Feb 2026), and <strong className="font-mono">28°F</strong> (Mar 2026). By comparison, your Dec 2026 billing period (Nov 4 – Dec 4) averaged <strong className="font-mono">47.7°F</strong> — nearly 8°F warmer than Dec 2025 — reducing heating kWh substantially alongside active DuctlessAire usage monitoring.
+                  </p>
+                </div>
+
+                <div className={`rounded-xl border p-4 space-y-1.5 ${dividerBorder} ${subPanelBg}`}>
+                  <div className="font-bold text-sm">
+                    3. Bottom Line: True Apples-to-Apples Household Load Trend
+                  </div>
+                  <p className={`leading-relaxed ${mutedText}`}>
+                    Comparing non-winter months without estimate distortion shows stable baseline usage (<strong className="font-mono">912 kWh/mo</strong> in Aug–Oct 2025 vs. <strong className="font-mono">853 kWh/mo</strong> in Aug–Oct 2026). The huge 1,900–3,160 kWh pre-solar months were driven by deep winter cold (25–40°F) combined with NYSEG bi-monthly estimate catch-ups, which your hourly smart meter has now permanently eliminated.
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
