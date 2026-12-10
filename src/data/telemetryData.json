@@ -1,29 +1,29 @@
 {
   "metadata": {
-    "generated_at": "2026-12-09T13:35:37.272Z",
+    "generated_at": "2026-12-10T12:30:37.545Z",
     "sync_schedule": "Daily at 7:30 AM America/New_York",
     "location": "Yorktown Heights / Jefferson Valley, NY 10598",
     "sunrun_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv",
     "nyseg_source_path": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\NYSEG_Daily_Usage_Data.csv",
-    "sunrun_total_rows": 154,
-    "nyseg_hourly_rows": 3073,
-    "reconciled_days": 128,
-    "sunrun_only_days": 23,
+    "sunrun_total_rows": 155,
+    "nyseg_hourly_rows": 3121,
+    "reconciled_days": 130,
+    "sunrun_only_days": 22,
     "pending_days": 3,
     "date_range_start": "2026-07-09",
-    "date_range_end": "2026-12-09",
+    "date_range_end": "2026-12-10",
     "reconciled_range_start": "2026-07-31",
-    "latest_reconciled_date": "2026-12-06",
-    "latest_sunrun_date": "2026-12-07",
-    "cumulative_solar_kwh": 6583.636,
-    "reconciled_solar_kwh": 5123.506,
-    "cumulative_m01_import_kwh": 2340.947,
-    "cumulative_m02_export_kwh": 3571.641,
-    "reconciled_edc_consumed_kwh": 3892.812,
-    "cumulative_net_credit_bank_kwh": 1230.694
+    "latest_reconciled_date": "2026-12-07",
+    "latest_sunrun_date": "2026-12-08",
+    "cumulative_solar_kwh": 6604.355,
+    "reconciled_solar_kwh": 5163.369,
+    "cumulative_m01_import_kwh": 2378.739,
+    "cumulative_m02_export_kwh": 3588.348,
+    "reconciled_edc_consumed_kwh": 3953.76,
+    "cumulative_net_credit_bank_kwh": 1209.609
   },
   "task_scheduler": {
-    "checkedAt": "2026-12-09 08:35:37",
+    "checkedAt": "2026-12-10 07:30:37",
     "action": "status",
     "target": "both",
     "runResults": [],
@@ -34,36 +34,36 @@
         "taskName": "Sunrun Daily Download and Copy",
         "schedule": "Daily at 6:40 AM",
         "state": "Ready",
-        "lastRunTime": "2026-12-09 06:40:01",
+        "lastRunTime": "2026-12-10 06:40:01",
         "lastTaskResult": 0,
-        "nextRunTime": "2026-12-10 06:40:00",
+        "nextRunTime": "2026-12-11 06:40:00",
         "command": "\"C:\\Program Files\\Python38\\python.exe\" \"C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\run_sunrun_daily.py\" --run",
         "queryError": null,
         "logInfo": {
-          "logFile": "sunrun_workflow_2026-12-09.log",
-          "updatedAt": "2026-12-09 06:41:44",
-          "summary": "[2026-12-09 06:41:44] Email report sent successfully.",
+          "logFile": "sunrun_workflow_2026-12-10.log",
+          "updatedAt": "2026-12-10 06:41:37",
+          "summary": "[2026-12-10 06:41:37] Email report sent successfully.",
           "recentSteps": [
-            "[2026-12-09 06:41:23] sunrun_download_v7.py: [06:41:17] Selected export range 'All Time'.",
-            "[2026-12-09 06:41:23] sunrun_download_v7.py: [06:41:20] Clicking Export and waiting for the CSV download.",
-            "[2026-12-09 06:41:23] sunrun_download_v7.py: [06:41:21] CSV saved successfully: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-09_064121.csv (4,432 bytes)",
-            "[2026-12-09 06:41:23] sunrun_download_v7.py: [06:41:21] Saved current session to: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\sunrun_session.json",
-            "[2026-12-09 06:41:23] sunrun_download_v7.py:",
-            "[2026-12-09 06:41:23] sunrun_download_v7.py: Saved: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-09_064121.csv",
-            "[2026-12-09 06:41:23] sunrun_download_v7.py: [06:41:23] Browser closed.",
-            "[2026-12-09 06:41:23] Completed successfully: sunrun_download_v7.py (81.4 seconds)",
-            "[2026-12-09 06:41:23] Verified downloaded CSV: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-09_064121.csv (4,432 bytes)",
-            "[2026-12-09 06:41:23] Updating cumulative solar JSON.",
-            "[2026-12-09 06:41:24] Cumulative JSON updated: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\JSON\\Solar_Daily_History.json",
-            "[2026-12-09 06:41:24] Waiting 10 seconds before copy script.",
-            "[2026-12-09 06:41:34] Starting: Copy Daily File From Sunrun.py",
-            "[2026-12-09 06:41:34] Copy Daily File From Sunrun.py: Copied 'C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-09_064121.csv' -> 'C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv' (4,432 bytes)",
-            "[2026-12-09 06:41:34] Completed successfully: Copy Daily File From Sunrun.py (0.3 seconds)",
-            "[2026-12-09 06:41:42] Created 7 professional chart(s).",
-            "[2026-12-09 06:41:42] Daily workflow completed successfully.",
-            "[2026-12-09 06:41:42] HTML report saved: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\Report\\Sunrun_Report_2026-12-09_064142.html",
-            "[2026-12-09 06:41:44] Email report sent successfully.",
-            "[2026-12-09 06:41:44] Daily load history updated: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\JSON\\Daily_Load_History.json"
+            "[2026-12-10 06:41:19] sunrun_download_v7.py: [06:41:14] Selected export range 'All Time'.",
+            "[2026-12-10 06:41:19] sunrun_download_v7.py: [06:41:17] Clicking Export and waiting for the CSV download.",
+            "[2026-12-10 06:41:19] sunrun_download_v7.py: [06:41:18] CSV saved successfully: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-10_064118.csv (4,461 bytes)",
+            "[2026-12-10 06:41:19] sunrun_download_v7.py: [06:41:19] Saved current session to: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\sunrun_session.json",
+            "[2026-12-10 06:41:19] sunrun_download_v7.py:",
+            "[2026-12-10 06:41:19] sunrun_download_v7.py: Saved: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-10_064118.csv",
+            "[2026-12-10 06:41:19] sunrun_download_v7.py: [06:41:19] Browser closed.",
+            "[2026-12-10 06:41:19] Completed successfully: sunrun_download_v7.py (77.8 seconds)",
+            "[2026-12-10 06:41:20] Verified downloaded CSV: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-10_064118.csv (4,461 bytes)",
+            "[2026-12-10 06:41:20] Updating cumulative solar JSON.",
+            "[2026-12-10 06:41:20] Cumulative JSON updated: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\JSON\\Solar_Daily_History.json",
+            "[2026-12-10 06:41:20] Waiting 10 seconds before copy script.",
+            "[2026-12-10 06:41:30] Starting: Copy Daily File From Sunrun.py",
+            "[2026-12-10 06:41:30] Copy Daily File From Sunrun.py: Copied 'C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Script\\downloads\\sunrun_production_2026-12-10_064118.csv' -> 'C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\SunRun Data\\Sunrun_Daily_Production_Data.csv' (4,461 bytes)",
+            "[2026-12-10 06:41:30] Completed successfully: Copy Daily File From Sunrun.py (0.2 seconds)",
+            "[2026-12-10 06:41:35] Created 7 professional chart(s).",
+            "[2026-12-10 06:41:35] Daily workflow completed successfully.",
+            "[2026-12-10 06:41:35] HTML report saved: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\Report\\Sunrun_Report_2026-12-10_064135.html",
+            "[2026-12-10 06:41:37] Email report sent successfully.",
+            "[2026-12-10 06:41:37] Daily load history updated: C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\JSON\\Daily_Load_History.json"
           ]
         }
       },
@@ -73,17 +73,17 @@
         "taskName": "Solar Energy Tracker - NYSEG Daily Sync",
         "schedule": "Daily at 6:30 AM",
         "state": "Ready",
-        "lastRunTime": "2026-12-09 06:30:01",
+        "lastRunTime": "2026-12-10 06:30:01",
         "lastTaskResult": 0,
-        "nextRunTime": "2026-12-10 06:30:00",
+        "nextRunTime": "2026-12-11 06:30:00",
         "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\NYSEG Download Script\\run_nyseg_daily_sync.ps1\"",
         "queryError": null,
         "logInfo": {
           "logFile": "nyseg-daily-sync.log",
-          "updatedAt": "2026-12-09 06:38:33",
-          "summary": "[2026-12-09T06:38:33] NYSEG 7:30 AM workflow completed successfully on attempt 1/4",
+          "updatedAt": "2026-12-10 06:36:41",
+          "summary": "[2026-12-10T06:36:41] NYSEG 7:30 AM workflow completed successfully on attempt 1/4",
           "recentSteps": [
-            "[2026-12-09T06:38:33] NYSEG 7:30 AM workflow completed successfully on attempt 1/4"
+            "[2026-12-10T06:36:41] NYSEG 7:30 AM workflow completed successfully on attempt 1/4"
           ]
         }
       },
@@ -93,17 +93,17 @@
         "taskName": "HeliosPulse_Daily_730AM_CSV_Sync",
         "schedule": "Daily at 7:30 AM (+ 8:35 AM catch-up)",
         "state": "Running",
-        "lastRunTime": "2026-12-09 08:35:01",
+        "lastRunTime": "2026-12-10 07:30:01",
         "lastTaskResult": 267009,
-        "nextRunTime": "2026-12-10 07:30:00",
+        "nextRunTime": "2026-12-10 08:35:00",
         "command": "pwsh.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"C:\\Software Developement\\Gemini\\Solar\\scripts\\daily-sync-and-push.ps1\"",
         "queryError": null,
         "logInfo": {
           "logFile": "daily-sync.log",
-          "updatedAt": "2026-12-09 08:35:05",
+          "updatedAt": "2026-12-10 07:30:06",
           "summary": "Already up to date.",
           "recentSteps": [
-            "[2026-12-09 08:35:03] Starting scheduled 7:30 AM CSV telemetry sync...",
+            "[2026-12-10 07:30:05] Starting scheduled 7:30 AM CSV telemetry sync...",
             "Already up to date."
           ]
         }
@@ -111,15 +111,6 @@
     ]
   },
   "alerts": [
-    {
-      "code": "MISSING_NYSEG_INTERVALS",
-      "severity": "warning",
-      "title": "NYSEG hourly intervals missing for 1 post-export date(s)",
-      "message": "SunRun solar generation was recorded, but NYSEG smart-meter hourly CSV data is missing beyond the normal 3-day lag for: 2026-12-01.",
-      "dates": [
-        "2026-12-01"
-      ]
-    },
     {
       "code": "SOLAR_UNDERPERFORMANCE",
       "severity": "warning",
@@ -138,11 +129,26 @@
     "recipient": "dglanville@gmail.com",
     "should_send": true,
     "unsent_anomaly_count": 0,
-    "new_sunrun_count": 0,
-    "new_nyseg_count": 0,
+    "new_sunrun_count": 1,
+    "new_nyseg_count": 2,
     "new_bills_count": 0,
-    "emails_dispatched": [],
+    "emails_dispatched": [
+      {
+        "sent_at": "2026-12-10T07:30:30",
+        "recipient": "dglanville@gmail.com",
+        "subject": "[HeliosPulse Sync] New Records Added (1 SunRun, 2 NYSEG)",
+        "status": "sent",
+        "category": "new_records"
+      }
+    ],
     "recent_email_events": [
+      {
+        "sent_at": "2026-12-10T07:30:30",
+        "recipient": "dglanville@gmail.com",
+        "subject": "[HeliosPulse Sync] New Records Added (1 SunRun, 2 NYSEG)",
+        "status": "sent",
+        "category": "new_records"
+      },
       {
         "sent_at": "2026-12-09T07:30:32",
         "recipient": "dglanville@gmail.com",
@@ -170,31 +176,29 @@
         "subject": "[HeliosPulse Sync] New Records Added (1 SunRun, 1 NYSEG)",
         "status": "sent",
         "category": "new_records"
-      },
-      {
-        "sent_at": "2026-12-05T07:30:39",
-        "recipient": "dglanville@gmail.com",
-        "subject": "[HeliosPulse Sync] New Records Added (1 SunRun, 1 NYSEG)",
-        "status": "sent",
-        "category": "new_records"
       }
     ],
-    "last_checked_at": "2026-12-09T13:35:37.273Z",
-    "new_sunrun_dates": [],
-    "new_nyseg_dates": [],
+    "last_checked_at": "2026-12-10T12:30:37.545Z",
+    "new_sunrun_dates": [
+      "2026-12-08"
+    ],
+    "new_nyseg_dates": [
+      "2026-12-01",
+      "2026-12-07"
+    ],
     "new_bill_files": []
   },
   "monthly_summaries": [
     {
       "month": "2026-12",
-      "solar_kwh": 134.03,
-      "m01_import_kwh": 94.42,
-      "m02_export_kwh": 42.34,
-      "credit_delta": -52.08,
-      "reconciled_days": 5,
-      "sunrun_days": 7,
+      "solar_kwh": 154.75,
+      "m01_import_kwh": 132.22,
+      "m02_export_kwh": 59.05,
+      "credit_delta": -73.17,
+      "reconciled_days": 7,
+      "sunrun_days": 8,
       "prior_credit_bank": 1282.8,
-      "ending_credit_bank": 1230.7
+      "ending_credit_bank": 1209.6
     },
     {
       "month": "2026-11",
@@ -257,11 +261,11 @@
     "official_credit_kwh": 1755,
     "official_statement_date": "2026-12-08",
     "official_period_end": "2026-12-04",
-    "interval_file_end": "2026-12-06",
-    "unbilled_m01_kwh": 39.263000000000005,
-    "unbilled_m02_kwh": 16.698,
-    "unbilled_net_credit_kwh": -22.565000000000005,
-    "opening_projected_kwh": 1732.435,
+    "interval_file_end": "2026-12-07",
+    "unbilled_m01_kwh": 57.659000000000006,
+    "unbilled_m02_kwh": 25.906,
+    "unbilled_net_credit_kwh": -31.753000000000007,
+    "opening_projected_kwh": 1723.247,
     "estimated_rate_per_kwh": 0.059766803840877916,
     "billing_estimate_basis": {
       "statement_count": 3,
@@ -285,8 +289,8 @@
         "predicted_m02_kwh": 180.26115155961202,
         "net_usage_kwh": 523.3194943882141,
         "credit_applied_kwh": 523.3194943882141,
-        "ending_credit_kwh": 1209.115505611786,
-        "credit_bank_change_kwh": -523.319494388214,
+        "ending_credit_kwh": 1199.9275056117858,
+        "credit_bank_change_kwh": -523.3194943882143,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
         "projected_delivery_charges": 0,
@@ -295,8 +299,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 965.6184953516644,
-        "optimistic_ending_credit_kwh": 1340.9805666729644
+        "conservative_ending_credit_kwh": 956.4304953516645,
+        "optimistic_ending_credit_kwh": 1331.7925666729648
       },
       {
         "month": "February 2027",
@@ -309,7 +313,7 @@
         "predicted_m02_kwh": 331.3636527717467,
         "net_usage_kwh": 242.6396257348418,
         "credit_applied_kwh": 242.6396257348418,
-        "ending_credit_kwh": 966.4758798769442,
+        "ending_credit_kwh": 957.2878798769441,
         "credit_bank_change_kwh": -242.63962573484173,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -319,8 +323,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 464.96599776522345,
-        "optimistic_ending_credit_kwh": 1238.6340717194773
+        "conservative_ending_credit_kwh": 455.7779977652236,
+        "optimistic_ending_credit_kwh": 1229.4460717194777
       },
       {
         "month": "March 2027",
@@ -333,7 +337,7 @@
         "predicted_m02_kwh": 715.2413542512703,
         "net_usage_kwh": -176.35351613551882,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 1142.829396012463,
+        "ending_credit_kwh": 1133.6413960124628,
         "credit_bank_change_kwh": 176.3535161355187,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -343,8 +347,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 290.2953617463491,
-        "optimistic_ending_credit_kwh": 1606.775949968548
+        "conservative_ending_credit_kwh": 281.1073617463492,
+        "optimistic_ending_credit_kwh": 1597.5879499685484
       },
       {
         "month": "April 2027",
@@ -357,7 +361,7 @@
         "predicted_m02_kwh": 1118.2299338871799,
         "net_usage_kwh": -688.7513841934303,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 1831.5807802058932,
+        "ending_credit_kwh": 1822.3927802058931,
         "credit_bank_change_kwh": 688.7513841934303,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -367,8 +371,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 565.6923491236716,
-        "optimistic_ending_credit_kwh": 2522.2456440329343
+        "conservative_ending_credit_kwh": 556.5043491236718,
+        "optimistic_ending_credit_kwh": 2513.057644032935
       },
       {
         "month": "May 2027",
@@ -381,7 +385,7 @@
         "predicted_m02_kwh": 1555.713570142499,
         "net_usage_kwh": -1197.207086933734,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 3028.7878671396275,
+        "ending_credit_kwh": 3019.5998671396273,
         "credit_bank_change_kwh": 1197.2070869337342,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -391,8 +395,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 1266.7910411593334,
-        "optimistic_ending_credit_kwh": 3992.2340501600415
+        "conservative_ending_credit_kwh": 1257.6030411593335,
+        "optimistic_ending_credit_kwh": 3983.0460501600423
       },
       {
         "month": "June 2027",
@@ -405,7 +409,7 @@
         "predicted_m02_kwh": 1581.8721214506736,
         "net_usage_kwh": -1250.2444097571251,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 4279.032276896753,
+        "ending_credit_kwh": 4269.8442768967525,
         "credit_bank_change_kwh": 1250.2444097571251,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -415,8 +419,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 1984.6360491763048,
-        "optimistic_ending_credit_kwh": 5535.1513052477185
+        "conservative_ending_credit_kwh": 1975.4480491763052,
+        "optimistic_ending_credit_kwh": 5525.963305247718
       },
       {
         "month": "July 2027",
@@ -429,7 +433,7 @@
         "predicted_m02_kwh": 1394.9700240072762,
         "net_usage_kwh": -1052.2880552572763,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 5331.320332154029,
+        "ending_credit_kwh": 5322.1323321540285,
         "credit_bank_change_kwh": 1052.288055257276,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -439,8 +443,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2472.166079987271,
-        "optimistic_ending_credit_kwh": 6897.402443030723
+        "conservative_ending_credit_kwh": 2462.9780799872715,
+        "optimistic_ending_credit_kwh": 6888.214443030723
       },
       {
         "month": "August 2027",
@@ -453,7 +457,7 @@
         "predicted_m02_kwh": 1184.7308675433403,
         "net_usage_kwh": -799.6407548465297,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 6130.961087000558,
+        "ending_credit_kwh": 6121.773087000558,
         "credit_bank_change_kwh": 799.6407548465295,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -463,8 +467,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2775.6235589614253,
-        "optimistic_ending_credit_kwh": 7969.142513361905
+        "conservative_ending_credit_kwh": 2766.435558961426,
+        "optimistic_ending_credit_kwh": 7959.954513361905
       },
       {
         "month": "September 2027",
@@ -477,7 +481,7 @@
         "predicted_m02_kwh": 1009.7678979185127,
         "net_usage_kwh": -597.4958888124008,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 6728.456975812959,
+        "ending_credit_kwh": 6719.268975812959,
         "credit_bank_change_kwh": 597.4958888124011,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -487,8 +491,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 3001.139040126304,
-        "optimistic_ending_credit_kwh": 8770.62316250716
+        "conservative_ending_credit_kwh": 2991.9510401263046,
+        "optimistic_ending_credit_kwh": 8761.43516250716
       },
       {
         "month": "October 2027",
@@ -501,7 +505,7 @@
         "predicted_m02_kwh": 649.266942137203,
         "net_usage_kwh": -128.40844439726584,
         "credit_applied_kwh": 0,
-        "ending_credit_kwh": 6856.865420210225,
+        "ending_credit_kwh": 6847.677420210225,
         "credit_bank_change_kwh": 128.40844439726607,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -511,8 +515,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2812.9330452820614,
-        "optimistic_ending_credit_kwh": 9071.963861844151
+        "conservative_ending_credit_kwh": 2803.745045282062,
+        "optimistic_ending_credit_kwh": 9062.775861844151
       },
       {
         "month": "November 2027",
@@ -525,7 +529,7 @@
         "predicted_m02_kwh": 285.9979402567063,
         "net_usage_kwh": 309.803908902071,
         "credit_applied_kwh": 309.803908902071,
-        "ending_credit_kwh": 6547.061511308154,
+        "ending_credit_kwh": 6537.873511308154,
         "credit_bank_change_kwh": -309.80390890207127,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -535,8 +539,8 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 2257.040692321073,
-        "optimistic_ending_credit_kwh": 8895.826733503487
+        "conservative_ending_credit_kwh": 2247.852692321074,
+        "optimistic_ending_credit_kwh": 8886.638733503487
       },
       {
         "month": "December 2027",
@@ -549,7 +553,7 @@
         "predicted_m02_kwh": 158.69396133254216,
         "net_usage_kwh": 541.8273992511351,
         "credit_applied_kwh": 541.8273992511351,
-        "ending_credit_kwh": 6005.234112057019,
+        "ending_credit_kwh": 5996.046112057019,
         "credit_bank_change_kwh": -541.8273992511349,
         "estimated_charges": 0,
         "chargeable_kwh": 0,
@@ -559,12 +563,12 @@
         "projected_recurring_fees": 0.9499999999999998,
         "minimum_monthly_amount_due": 43.57,
         "estimated_amount_due": 43.57,
-        "conservative_ending_credit_kwh": 1484.2547056851417,
-        "optimistic_ending_credit_kwh": 8478.991604827239
+        "conservative_ending_credit_kwh": 1475.0667056851426,
+        "optimistic_ending_credit_kwh": 8469.803604827239
       }
     ],
     "confidence": "Limited winter history — medium confidence for the next 90 days; lower beyond that.",
-    "calibration_date": "2026-12-06",
+    "calibration_date": "2026-12-07",
     "assumptions": "Measured Sunrun production calibrated to Yorktown solar elevation and daylight. Household demand uses separate normal, cooling, and heating components; optional electric heat is not assumed to run continuously.",
     "demand_calibration": {
       "august_kwh_per_day": 34.43283870967742,
@@ -583,13 +587,13 @@
     "reconciliation": {
       "official_balance_date": "2026-12-08",
       "official_balance_kwh": 1755,
-      "actual_interval_through": "2026-12-06",
+      "actual_interval_through": "2026-12-07",
       "forecast_start": "2027-01-01",
       "annual_settlement_status": "No NYSEG annual settlement, expiration, or conversion rule is configured. The forecast preserves kWh credits until an official statement or confirmed tariff rule changes them."
     },
     "validation": {
-      "overlap_days": 128,
-      "reconciled_days": 128,
+      "overlap_days": 130,
+      "reconciled_days": 130,
       "m02_above_production_days": 0,
       "invalid_days": 0
     },
@@ -597,7 +601,7 @@
   },
   "more_bills": {
     "source_folder": "C:\\Software Developement\\ChatGPT Codex\\Solar Energy - SunRun\\NYSEG Bill\\Bills\\More Bills",
-    "scanned_at": "2026-12-09",
+    "scanned_at": "2026-12-10",
     "total_pdf_files": 20,
     "unique_bill_count": 20,
     "authoritative_count": 18,
@@ -1245,21 +1249,21 @@
       "billing_start_date": "2026-12-05",
       "billing_end_date": "2027-01-03",
       "days_in_period": 30,
-      "measured_through_date": "2026-12-06",
-      "measured_days": 2,
-      "remaining_forecast_days": 28,
-      "measured_m01_kwh": 39.3,
-      "measured_m02_kwh": 16.7,
-      "projected_m01_kwh": 674.8,
-      "projected_m02_kwh": 179.5,
-      "projected_net_import_kwh": 495.3,
+      "measured_through_date": "2026-12-07",
+      "measured_days": 3,
+      "remaining_forecast_days": 27,
+      "measured_m01_kwh": 57.7,
+      "measured_m02_kwh": 25.9,
+      "projected_m01_kwh": 670.5,
+      "projected_m02_kwh": 182.9,
+      "projected_net_import_kwh": 487.6,
       "projected_energy_charge": 43.57,
       "minimum_charge_floor": 43.57,
       "chargeable_kwh": 0,
       "credit_bank_before_kwh": 1755,
-      "credit_bank_after_kwh": 1259.7,
-      "credit_bank_delta_kwh": -495.3,
-      "summary": "Projected bill (2026-12-05 to 2027-01-03): $43.57 energy charge • Bank shifts 1,755 -> 1,260 kWh (-495.3 kWh)"
+      "credit_bank_after_kwh": 1267.4,
+      "credit_bank_delta_kwh": -487.6,
+      "summary": "Projected bill (2026-12-05 to 2027-01-03): $43.57 energy charge • Bank shifts 1,755 -> 1,267 kWh (-487.6 kWh)"
     },
     "historical_usage_analysis": [
       {
@@ -1544,22 +1548,22 @@
     "next_bill_estimate": {
       "available": true,
       "period_start": "2026-12-05",
-      "period_end": "2026-12-06",
-      "days": 2,
-      "imported_kwh": 39.263000000000005,
-      "exported_kwh": 16.698,
-      "net_export_kwh": -22.565000000000005,
+      "period_end": "2026-12-07",
+      "days": 3,
+      "imported_kwh": 57.659000000000006,
+      "exported_kwh": 25.906,
+      "net_export_kwh": -31.753000000000007,
       "solar_adjusted_rate": 0.059766803840877916,
-      "projected_energy_charges": 2.34662401920439,
-      "projected_new_charges": 3.2966240192043896,
+      "projected_energy_charges": 3.4460941426611806,
+      "projected_new_charges": 4.39609414266118,
       "expected_prior_credit_bank_kwh": 1755,
       "current_net_export_kwh": 0,
       "projected_credit_bank_kwh": 1755,
       "posted_credit_bank_kwh": 1755,
       "credit_bank_gap_kwh": 0,
-      "calculation_tooltip": "Estimated next-bill calculation (not an NYSEG invoice):\nUnbilled interval window: 2026-12-05 through 2026-12-06 (2 days)\nM01 grid import: 39.3 kWh\nM02 solar export: 16.7 kWh\nM02 - M01 net meter flow: -22.6 kWh\n---\nRate basis: latest corrected bill, $43.57 on 729 kWh M01\nDelivery rate: $40.99 / 729 kWh = $0.0562/kWh\nSupply rate: $0.00 / 729 kWh = $0.0000/kWh\nTax rate: $2.58 / 729 kWh = $0.0035/kWh\n---\nDelivery: 39.3 kWh x $0.0562/kWh = $2.21\nSupply: 39.3 kWh x $0.0000/kWh = $0.00\nTaxes and surcharges: 39.3 kWh x $0.0035/kWh = $0.14\nEstimated energy charges: $2.35\nPayment/billing service charge: $0.95\n---\nEstimated new charges: $3.30\nSolar assumption: the latest corrected bill applied a solar offset and showed $0.00 supply charges. NYSEG determines the official credit treatment.\n---\nProjected credit-bank working ledger:\nPrior excess shown on corrected bill: 2,210.0 kWh\nCurrent M02 generation on corrected bill: +274.0 kWh\nLess NYSEG offset against billed M01: -729.0 kWh\nExpected balance after corrected bill: 1,755.0 kWh\nCurrent-period M02 - M01 net export: +0.0 kWh\nProjected credit-bank balance: 1,755.0 kWh\nNYSEG currently posted: 1,755.0 kWh\nBalance to ask NYSEG to explain: 0.0 kWh\nThis is the expected kWh ledger, assuming net exported kWh becomes credit; it is not an official NYSEG bank posting.\nEstimated statement date: 2026-12-11 (five days after the interval period)\nNYSEG's bills say payment is due upon receipt. Prior balance and payment-plan amounts are excluded.",
-      "estimated_statement_date": "2026-12-11",
-      "due_date_label": "Due upon receipt (about Dec 11, 2026)",
+      "calculation_tooltip": "Estimated next-bill calculation (not an NYSEG invoice):\nUnbilled interval window: 2026-12-05 through 2026-12-07 (3 days)\nM01 grid import: 57.7 kWh\nM02 solar export: 25.9 kWh\nM02 - M01 net meter flow: -31.8 kWh\n---\nRate basis: latest corrected bill, $43.57 on 729 kWh M01\nDelivery rate: $40.99 / 729 kWh = $0.0562/kWh\nSupply rate: $0.00 / 729 kWh = $0.0000/kWh\nTax rate: $2.58 / 729 kWh = $0.0035/kWh\n---\nDelivery: 57.7 kWh x $0.0562/kWh = $3.24\nSupply: 57.7 kWh x $0.0000/kWh = $0.00\nTaxes and surcharges: 57.7 kWh x $0.0035/kWh = $0.20\nEstimated energy charges: $3.45\nPayment/billing service charge: $0.95\n---\nEstimated new charges: $4.40\nSolar assumption: the latest corrected bill applied a solar offset and showed $0.00 supply charges. NYSEG determines the official credit treatment.\n---\nProjected credit-bank working ledger:\nPrior excess shown on corrected bill: 2,210.0 kWh\nCurrent M02 generation on corrected bill: +274.0 kWh\nLess NYSEG offset against billed M01: -729.0 kWh\nExpected balance after corrected bill: 1,755.0 kWh\nCurrent-period M02 - M01 net export: +0.0 kWh\nProjected credit-bank balance: 1,755.0 kWh\nNYSEG currently posted: 1,755.0 kWh\nBalance to ask NYSEG to explain: 0.0 kWh\nThis is the expected kWh ledger, assuming net exported kWh becomes credit; it is not an official NYSEG bank posting.\nEstimated statement date: 2026-12-12 (five days after the interval period)\nNYSEG's bills say payment is due upon receipt. Prior balance and payment-plan amounts are excluded.",
+      "estimated_statement_date": "2026-12-12",
+      "due_date_label": "Due upon receipt (about Dec 12, 2026)",
       "seasonal_reference_label": "Dec 2025",
       "seasonal_reference_kwh": 2296,
       "seasonal_reference_cost": 480.25
@@ -2073,8 +2077,8 @@
   },
   "daily_rows": [
     {
-      "id": "SR-9154",
-      "date": "2026-12-09",
+      "id": "SR-9155",
+      "date": "2026-12-10",
       "solar_kwh": 0,
       "eod_meter_kwh": 0,
       "m01_import_kwh": null,
@@ -2092,22 +2096,41 @@
       "hourly": null
     },
     {
-      "id": "SR-9153",
-      "date": "2026-12-08",
+      "id": "SR-9154",
+      "date": "2026-12-09",
       "solar_kwh": 0,
       "eod_meter_kwh": 0,
       "m01_import_kwh": null,
       "m02_export_kwh": null,
       "credit_delta": null,
       "temp_f": null,
-      "temp_min_f": 35,
-      "temp_max_f": 49,
-      "irradiance_wm2": 451,
+      "temp_min_f": 31,
+      "temp_max_f": 50,
+      "irradiance_wm2": 452,
       "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
       "nyseg_hours": 0,
-      "irradiance": "Clear sky",
+      "irradiance": "Mainly clear",
       "status": "PENDING_TELEMETRY",
       "note": "Awaiting daily 7:30 AM telemetry sync",
+      "hourly": null
+    },
+    {
+      "id": "SR-9153",
+      "date": "2026-12-08",
+      "solar_kwh": 20.719,
+      "eod_meter_kwh": 6604.356,
+      "m01_import_kwh": null,
+      "m02_export_kwh": null,
+      "credit_delta": null,
+      "temp_f": null,
+      "temp_min_f": 34,
+      "temp_max_f": 49,
+      "irradiance_wm2": 451,
+      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
+      "nyseg_hours": 0,
+      "irradiance": "Clear sky",
+      "status": "SUNRUN_ONLY",
+      "note": "Sunrun production verified; within normal 3-day NYSEG publishing lag",
       "hourly": null
     },
     {
@@ -2115,19 +2138,116 @@
       "date": "2026-12-07",
       "solar_kwh": 17.768,
       "eod_meter_kwh": 6583.637,
-      "m01_import_kwh": null,
-      "m02_export_kwh": null,
-      "credit_delta": null,
-      "temp_f": null,
+      "m01_import_kwh": 18.396,
+      "m02_export_kwh": 9.208,
+      "credit_delta": -9.188,
+      "temp_f": 53,
       "temp_min_f": 36,
       "temp_max_f": 64,
       "irradiance_wm2": 428,
       "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
-      "nyseg_hours": 0,
+      "nyseg_hours": 24,
       "irradiance": "Heavy rain",
-      "status": "SUNRUN_ONLY",
-      "note": "Sunrun production verified; within normal 3-day NYSEG publishing lag",
-      "hourly": null
+      "status": "RECONCILED",
+      "note": "",
+      "hourly": [
+        [
+          0.484,
+          0
+        ],
+        [
+          0.54,
+          0
+        ],
+        [
+          0.478,
+          0
+        ],
+        [
+          0.484,
+          0
+        ],
+        [
+          0.472,
+          0
+        ],
+        [
+          0.423,
+          0
+        ],
+        [
+          0.469,
+          0
+        ],
+        [
+          1.455,
+          0
+        ],
+        [
+          2.491,
+          0.022
+        ],
+        [
+          0.316,
+          0.215
+        ],
+        [
+          0.155,
+          0.623
+        ],
+        [
+          0.488,
+          1.483
+        ],
+        [
+          0.235,
+          1.858
+        ],
+        [
+          0.021,
+          2.435
+        ],
+        [
+          0.004,
+          1.405
+        ],
+        [
+          0.004,
+          1.167
+        ],
+        [
+          0.639,
+          0
+        ],
+        [
+          1.563,
+          0
+        ],
+        [
+          1.332,
+          0
+        ],
+        [
+          2.349,
+          0
+        ],
+        [
+          1.432,
+          0
+        ],
+        [
+          0.974,
+          0
+        ],
+        [
+          0.847,
+          0
+        ],
+        [
+          0.741,
+          0
+        ]
+      ]
     },
     {
       "id": "SR-9151",
@@ -2141,7 +2261,7 @@
       "temp_min_f": 36,
       "temp_max_f": 48,
       "irradiance_wm2": 334,
-      "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
+      "irradiance_source": "Open-Meteo forecast/current-day data for Yorktown Heights, NY",
       "nyseg_hours": 24,
       "irradiance": "Light drizzle",
       "status": "RECONCILED",
@@ -2714,19 +2834,116 @@
       "date": "2026-12-01",
       "solar_kwh": 22.095,
       "eod_meter_kwh": 6471.698,
-      "m01_import_kwh": null,
-      "m02_export_kwh": null,
-      "credit_delta": null,
-      "temp_f": null,
+      "m01_import_kwh": 19.396,
+      "m02_export_kwh": 7.499,
+      "credit_delta": -11.897,
+      "temp_f": 42,
       "temp_min_f": 34,
       "temp_max_f": 48,
       "irradiance_wm2": 459,
       "irradiance_source": "Open-Meteo daily entry (application_data_current.json)",
-      "nyseg_hours": 0,
+      "nyseg_hours": 24,
       "irradiance": "Overcast",
-      "status": "SUNRUN_ONLY",
-      "note": "Sunrun production verified; NYSEG hourly interval export pending for this date",
-      "hourly": null
+      "status": "RECONCILED",
+      "note": "",
+      "hourly": [
+        [
+          0.51,
+          0
+        ],
+        [
+          0.476,
+          0
+        ],
+        [
+          0.432,
+          0
+        ],
+        [
+          0.428,
+          0
+        ],
+        [
+          0.399,
+          0
+        ],
+        [
+          0.351,
+          0
+        ],
+        [
+          0.357,
+          0
+        ],
+        [
+          0.079,
+          0.098
+        ],
+        [
+          0.75,
+          0.109
+        ],
+        [
+          1.281,
+          0.025
+        ],
+        [
+          0.423,
+          0.183
+        ],
+        [
+          0.001,
+          2.832
+        ],
+        [
+          0.561,
+          2.061
+        ],
+        [
+          0.213,
+          1.458
+        ],
+        [
+          0.046,
+          0.57
+        ],
+        [
+          0.954,
+          0.163
+        ],
+        [
+          1.946,
+          0
+        ],
+        [
+          1.81,
+          0
+        ],
+        [
+          2.009,
+          0
+        ],
+        [
+          2.199,
+          0
+        ],
+        [
+          1.483,
+          0
+        ],
+        [
+          0.926,
+          0
+        ],
+        [
+          0.876,
+          0
+        ],
+        [
+          0.886,
+          0
+        ]
+      ]
     },
     {
       "id": "SR-9145",
