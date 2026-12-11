@@ -76,10 +76,10 @@ const TOP_MENU_ITEMS = [
   { id: 'bills', label: 'NYSEG Monthly Bills' },
   { id: 'savings_analysis', label: 'Savings Analysis' },
   { id: 'estimator', label: 'Credit forecaster' },
-  { id: 'monthly', label: 'Production by month' },
-  { id: 'savings', label: 'Solar savings' },
-  { id: 'flow', label: 'Energy flow' },
-  { id: 'nyseg', label: 'NYSEG record' },
+  { id: 'monthly', label: 'Production by month', secondary: true },
+  { id: 'savings', label: 'Solar savings', secondary: true },
+  { id: 'flow', label: 'Energy flow', secondary: true },
+  { id: 'nyseg', label: 'NYSEG record', secondary: true },
   { id: 'connectors', label: 'CSV connectors' },
   { id: 'enhancements', label: 'Notes & Enhancements' },
   { id: 'system', label: 'Your system' },
@@ -215,7 +215,12 @@ class AppErrorBoundary extends React.Component {
 function HeliosPulsePortalInner() {
   const [darkMode, setDarkMode] = useState(false);
   const [activeTab, setActiveTab] = useState('hourly');
+  const [showSecondaryTabs, setShowSecondaryTabs] = useState(false);
   const [mobileSectionsExpanded, setMobileSectionsExpanded] = useState(true);
+  const visibleMenuItems = useMemo(
+    () => (showSecondaryTabs ? TOP_MENU_ITEMS : TOP_MENU_ITEMS.filter((item) => !item.secondary)),
+    [showSecondaryTabs]
+  );
   const [spanFilter, setSpanFilter] = useState('yearly'); // 'weekly' | 'monthly' | 'yearly'
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'RECONCILED' | 'SUNRUN_ONLY'
   const [sortField, setSortField] = useState('date');
@@ -3160,7 +3165,7 @@ function HeliosPulsePortalInner() {
               {mobileSectionsExpanded && (
                 <div className={`lg:hidden pt-2 border-t space-y-2 ${dividerBorder}`}>
                   <nav className="grid grid-cols-2 gap-1.5">
-                    {TOP_MENU_ITEMS.map((item) => {
+                    {visibleMenuItems.map((item) => {
                       const active = activeTab === item.id;
                       return (
                         <button
@@ -3181,6 +3186,13 @@ function HeliosPulsePortalInner() {
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      onClick={() => setShowSecondaryTabs((s) => !s)}
+                      className={`px-3 py-2 rounded-xl text-xs font-medium text-left transition cursor-pointer border ${pillBtnSecondary}`}
+                    >
+                      {showSecondaryTabs ? 'Less tabs ▴' : 'More tabs (4) ▾'}
+                    </button>
                   </nav>
                   <div className="flex items-center justify-between text-[11px] font-mono px-1">
                     <span className={mutedText}>
@@ -3195,7 +3207,7 @@ function HeliosPulsePortalInner() {
 
               {/* DESKTOP NAVIGATION */}
               <nav className="hidden lg:flex flex-wrap items-center gap-1.5 sm:gap-2">
-                {TOP_MENU_ITEMS.map((item) => {
+                {visibleMenuItems.map((item) => {
                   const active = activeTab === item.id;
                   return (
                     <button
@@ -3215,6 +3227,14 @@ function HeliosPulsePortalInner() {
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => setShowSecondaryTabs((s) => !s)}
+                  title={showSecondaryTabs ? 'Hide less-used tabs' : 'Show Production by month, Solar savings, Energy flow, and NYSEG record'}
+                  className={`px-3 py-1 rounded-full text-xs font-medium border transition cursor-pointer ${pillBtnSecondary}`}
+                >
+                  {showSecondaryTabs ? 'Hide 4 tabs ▴' : 'More (4) ▾'}
+                </button>
               </nav>
 
               <div className="hidden lg:flex items-center gap-1.5">
