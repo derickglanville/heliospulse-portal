@@ -125,8 +125,60 @@ function getSolarAstronomyForDate(dateStr, solarKwh, fallbackIrrLabel, rowIrrWm2
   const dayOfYear = Math.floor((d - start) / (1000 * 60 * 60 * 24));
   const declination = 23.45 * Math.sin(((2 * Math.PI) / 365) * (dayOfYear - 81));
   const latitude = 41.32;
+  const longitude = -73.78;
   const peakElevation = Math.max(15, 90 - latitude + declination);
   const sunHeightFormula = `90° − ${latitude}° (lat) + (${declination.toFixed(1)}° dec) = +${peakElevation.toFixed(1)}°`;
+
+  // NOAA sunrise/sunset & daylight hours for Yorktown Heights, NY (41.32°N, 73.78°W)
+  const latRad = (latitude * Math.PI) / 180;
+  const declRad = (declination * Math.PI) / 180;
+  const zenithRad = (90.833 * Math.PI) / 180;
+  const cosH = Math.max(
+    -1,
+    Math.min(1, (Math.cos(zenithRad) - Math.sin(latRad) * Math.sin(declRad)) / (Math.cos(latRad) * Math.cos(declRad)))
+  );
+  const haDeg = (Math.acos(cosH) * 180) / Math.PI;
+  const daylightHours = Number(((2 * haDeg) / 15).toFixed(2));
+  const totalDayMins = Math.round(daylightHours * 60);
+  const dayHrsInt = Math.floor(totalDayMins / 60);
+  const dayMinsRem = totalDayMins % 60;
+  const daylightHm = `${dayHrsInt}h ${String(dayMinsRem).padStart(2, '0')}m`;
+
+  // Equation of time (minutes) & America/New_York UTC offset (-4 EDT or -5 EST)
+  const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1);
+  const eqTime =
+    229.18 *
+    (0.000075 +
+      0.001868 * Math.cos(gamma) -
+      0.032077 * Math.sin(gamma) -
+      0.014615 * Math.cos(2 * gamma) -
+      0.040849 * Math.sin(2 * gamma));
+  let tzOffsetHours = -5;
+  try {
+    const nyPart = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      timeZoneName: 'shortOffset',
+    })
+      .formatToParts(d)
+      .find((p) => p.type === 'timeZoneName')?.value;
+    if (nyPart && nyPart.includes('-4')) tzOffsetHours = -4;
+  } catch {}
+  const solarNoonMins = 720 - 4 * longitude - eqTime + tzOffsetHours * 60;
+  const sunriseMins = Math.round(solarNoonMins - haDeg * 4);
+  const sunsetMins = Math.round(solarNoonMins + haDeg * 4);
+  const fmtClock = (mins, compact = true) => {
+    const m = ((mins % 1440) + 1440) % 1440;
+    const h24 = Math.floor(m / 60);
+    const mm = m % 60;
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    const ap = h24 < 12 ? (compact ? 'a' : ' AM') : compact ? 'p' : ' PM';
+    return `${h12}:${String(mm).padStart(2, '0')}${ap}`;
+  };
+  const sunriseStr = fmtClock(sunriseMins, true);
+  const sunsetStr = fmtClock(sunsetMins, true);
+  const sunriseLong = fmtClock(sunriseMins, false);
+  const sunsetLong = fmtClock(sunsetMins, false);
+  const daylightFormula = `Sunrise ${sunriseLong} → Sunset ${sunsetLong} (${daylightHm} / ${daylightHours.toFixed(1)} hrs)`;
 
   if (NOV_GRID_OVERRIDES[dateStr]) {
     return {
@@ -136,6 +188,13 @@ function getSolarAstronomyForDate(dateStr, solarKwh, fallbackIrrLabel, rowIrrWm2
       weatherCond: NOV_GRID_OVERRIDES[dateStr].cond,
       irradianceOrigin: 'Open-Meteo peak irradiance archive (NYSEG historical table)',
       sunHeightFormula,
+      daylightHours,
+      daylightHm,
+      sunriseStr,
+      sunsetStr,
+      sunriseLong,
+      sunsetLong,
+      daylightFormula,
     };
   }
   const hasMeasuredIrr = rowIrrWm2 != null && Number(rowIrrWm2) > 0;
@@ -151,6 +210,13 @@ function getSolarAstronomyForDate(dateStr, solarKwh, fallbackIrrLabel, rowIrrWm2
       ? rowIrrSource || 'Open-Meteo peak irradiance archive'
       : `Estimated from daily SunRun production: clamp(180..980, ${solarKwh.toFixed(1)} × 17.5 + 160)`,
     sunHeightFormula,
+    daylightHours,
+    daylightHm,
+    sunriseStr,
+    sunsetStr,
+    sunriseLong,
+    sunsetLong,
+    daylightFormula,
   };
 }
 
@@ -500,6 +566,13 @@ function HeliosPulsePortalInner() {
         irradianceOrigin: astro.irradianceOrigin,
         sunHeight: astro.sunHeight,
         sunHeightFormula: astro.sunHeightFormula,
+        daylightHours: astro.daylightHours,
+        daylightHm: astro.daylightHm,
+        sunriseStr: astro.sunriseStr,
+        sunsetStr: astro.sunsetStr,
+        sunriseLong: astro.sunriseLong,
+        sunsetLong: astro.sunsetLong,
+        daylightFormula: astro.daylightFormula,
         solar_kwh: solar,
         m01_import_kwh: m01,
         running_m01: runM01,
@@ -1940,6 +2013,8 @@ function HeliosPulsePortalInner() {
       'Condition',
       'Daily_Irradiance_Wm2',
       'Sun_Height',
+      'Sunshine_Hours',
+      'Sunrise_Sunset',
       'SunRun_Power_kWh',
       'Delivered_M01',
       'Running_M01',
@@ -1964,6 +2039,8 @@ function HeliosPulsePortalInner() {
           `"${r.weatherCond}"`,
           r.irradianceNum,
           r.sunHeight,
+          r.daylightHours.toFixed(1),
+          `"${r.sunriseLong} - ${r.sunsetLong}"`,
           r.solar_kwh.toFixed(1),
           r.m01_import_kwh.toFixed(1),
           r.running_m01.toFixed(1),
@@ -2483,6 +2560,13 @@ function HeliosPulsePortalInner() {
                   <th className={`p-2.5 text-right font-bold border-r-2 ${sheetGridBorder} whitespace-nowrap`}>
                     Sun<br />height<br />(°)
                   </th>
+                  <th
+                    onClick={() => toggleGridSort('daylightHours')}
+                    title="Click to sort by daily sunshine duration (sunrise to sunset)"
+                    className={`p-2.5 text-right font-bold border-r-2 ${sheetGridBorder} cursor-pointer whitespace-nowrap`}
+                  >
+                    Daylight<br />(Sun<br />hrs)
+                  </th>
 
                   {/* FRAMED COLUMN 1: SUNRUN POWER */}
                   <th
@@ -2802,6 +2886,23 @@ function HeliosPulsePortalInner() {
                         className={`p-2.5 text-right font-mono font-medium border-r-2 ${sheetGridBorder} whitespace-nowrap`}
                       >
                         {row.sunHeight}
+                      </td>
+                      <td
+                        onMouseEnter={(e) =>
+                          showCellDerivation(e, {
+                            title: `Daily Sunshine · ${row.date}`,
+                            badge: row.daylightHm,
+                            formula: '2 × arccos(−tan(41.32°) × tan(δ)) ÷ 15 (NOAA sunrise to sunset)',
+                            calculation: row.daylightFormula,
+                            source: 'NOAA solar hour-angle equation for Yorktown Heights, NY (41.32°N, 73.78°W)',
+                          })
+                        }
+                        className={`p-2 text-right leading-tight border-r-2 ${sheetGridBorder} whitespace-nowrap`}
+                      >
+                        <div className="font-mono font-semibold">{row.daylightHours.toFixed(1)}h</div>
+                        <div className={`text-[10px] font-mono ${subText}`}>
+                          {row.sunriseStr}–{row.sunsetStr}
+                        </div>
                       </td>
 
                       {/* SUNRUN POWER */}
