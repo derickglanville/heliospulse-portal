@@ -80,7 +80,7 @@ const TOP_MENU_ITEMS = [
   { id: 'savings', label: 'Solar savings', secondary: true },
   { id: 'flow', label: 'Energy flow', secondary: true },
   { id: 'nyseg', label: 'NYSEG record', secondary: true },
-  { id: 'connectors', label: 'CSV connectors' },
+  { id: 'connectors', label: 'Downloads and CSV Connectors' },
   { id: 'enhancements', label: 'Notes & Enhancements' },
   { id: 'system', label: 'Your system' },
 ];
@@ -4948,13 +4948,13 @@ function HeliosPulsePortalInner() {
           </div>
         )}
 
-        {/* TAB 8: CSV CONNECTORS */}
+        {/* TAB 8: DOWNLOADS AND CSV CONNECTORS */}
         {activeTab === 'connectors' && (
           <div className="space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
               <div className="space-y-2.5 max-w-2xl">
                 <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
-                  Local CSV connectors & ingestion pipeline
+                  Downloads and CSV Connectors
                 </h1>
                 <p className={`text-sm sm:text-[15px] leading-relaxed ${mutedText}`}>
                   Telemetry is synced from your local Sunrun daily and NYSEG hourly CSV files, validated for physical bounds, and stripped of PII before static deployment.
