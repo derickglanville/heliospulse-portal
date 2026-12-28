@@ -280,7 +280,7 @@ class AppErrorBoundary extends React.Component {
 
 function HeliosPulsePortalInner() {
   const [darkMode, setDarkMode] = useState(false);
-  const [activeTab, setActiveTab] = useState('hourly');
+  const [activeTab, setActiveTab] = useState('datagrid');
   const [showSecondaryTabs, setShowSecondaryTabs] = useState(false);
   const [mobileSectionsExpanded, setMobileSectionsExpanded] = useState(true);
   const visibleMenuItems = useMemo(
