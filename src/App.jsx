@@ -314,6 +314,7 @@ function HeliosPulsePortalInner() {
   });
   const [enhancementSyncNote, setEnhancementSyncNote] = useState('');
   const [taskSchedulerData, setTaskSchedulerData] = useState(telemetryData.task_scheduler || null);
+  const [expandedJobRecords, setExpandedJobRecords] = useState({ sunrun: false, nyseg: false, publish: false });
   const [runningTaskTarget, setRunningTaskTarget] = useState(null); // null | 'sunrun' | 'nyseg' | 'both'
   const [taskStatusLoading, setTaskStatusLoading] = useState(false);
   const [taskRunBanner, setTaskRunBanner] = useState(null);
@@ -5171,14 +5172,12 @@ function HeliosPulsePortalInner() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {(() => {
-                  const latestSunrunRecs = [...solarRows]
+                  const allSunrunRecs = [...solarRows]
                     .filter((r) => r.status === 'RECONCILED' || r.status === 'SUNRUN_ONLY')
-                    .sort((a, b) => (b.date > a.date ? 1 : -1))
-                    .slice(0, 3);
-                  const latestNysegRecs = [...solarRows]
+                    .sort((a, b) => (b.date > a.date ? 1 : -1));
+                  const allNysegRecs = [...solarRows]
                     .filter((r) => r.status === 'RECONCILED')
-                    .sort((a, b) => (b.date > a.date ? 1 : -1))
-                    .slice(0, 3);
+                    .sort((a, b) => (b.date > a.date ? 1 : -1));
                   const newSrDates = notificationStatus?.new_sunrun_dates || [];
                   const newNyDates = notificationStatus?.new_nyseg_dates || [];
 
@@ -5197,6 +5196,37 @@ function HeliosPulsePortalInner() {
                     ? 'bg-[#1f7a4c]/12 text-[#1f7a4c]'
                     : 'bg-[#b91c1c]/12 text-[#b91c1c]';
                   const recentSteps = job.logInfo?.recentSteps || [];
+                  const isRecordsExpanded = Boolean(expandedJobRecords[job.key]);
+                  const toggleRecordsExpanded = () => {
+                    if (typeof window !== 'undefined' && window.getSelection?.()?.toString()) return;
+                    setExpandedJobRecords((prev) => ({ ...prev, [job.key]: !prev[job.key] }));
+                  };
+                  const recordsList =
+                    job.key === 'sunrun'
+                      ? allSunrunRecs
+                      : allNysegRecs;
+                  const visibleRecords = isRecordsExpanded ? recordsList : recordsList.slice(0, 3);
+                  const headerMeta =
+                    job.key === 'sunrun'
+                      ? {
+                          title: 'Latest SunRun Record(s)',
+                          badgeBg: '#c25e00',
+                          badgeText: `${allSunrunRecs[0]?.date || '—'}${newSrDates.length > 0 ? ` (+${newSrDates.length} new)` : ''}`,
+                          latestClass: 'bg-[#e07a16]/15 text-[#b45309]',
+                        }
+                      : job.key === 'nyseg'
+                      ? {
+                          title: 'Latest NYSEG Record(s)',
+                          badgeBg: '#15803d',
+                          badgeText: `${allNysegRecs[0]?.date || '—'}${newNyDates.length > 0 ? ` (+${newNyDates.length} new)` : ''}`,
+                          latestClass: 'bg-[#1f7a4c]/15 text-[#1f7a4c]',
+                        }
+                      : {
+                          title: 'Latest Synced Records',
+                          badgeBg: '#1e3a8a',
+                          badgeText: `${snapshotMeta?.reconciled_days || allNysegRecs.length} reconciled`,
+                          latestClass: 'bg-[#1e3a8a]/15 text-[#1e3a8a]',
+                        };
 
                   return (
                     <div
@@ -5252,109 +5282,109 @@ function HeliosPulsePortalInner() {
                         </div>
                       </div>
 
-                      {/* LATEST RECORD(S) DOWNLOADED */}
-                      <div className={`rounded-lg p-2.5 border text-[11px] space-y-1.5 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-[#ece8de]'}`}>
-                        {job.key === 'sunrun' && (
-                          <>
+                      {/* LATEST RECORD(S) DOWNLOADED (click to expand all previous readings) */}
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        aria-expanded={isRecordsExpanded}
+                        title={isRecordsExpanded ? 'Click to collapse to latest 3 readings' : `Click to expand all ${recordsList.length} readings`}
+                        onClick={toggleRecordsExpanded}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            toggleRecordsExpanded();
+                          }
+                        }}
+                        className={`rounded-lg p-2.5 border text-[11px] space-y-1.5 cursor-pointer transition ${
+                          darkMode
+                            ? 'bg-slate-900 border-slate-800 hover:border-slate-600'
+                            : 'bg-white border-[#ece8de] hover:border-[#cfc9bc] hover:bg-[#fcfbf8]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`text-[10px] font-semibold uppercase tracking-wider ${mutedText}`}>
+                            {headerMeta.title}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              style={{ backgroundColor: headerMeta.badgeBg, color: '#ffffff' }}
+                              className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
+                            >
+                              {headerMeta.badgeText}
+                            </span>
+                            <span className={`inline-flex items-center gap-0.5 text-[10px] font-medium ${mutedText}`}>
+                              <span>{isRecordsExpanded ? 'Show 3' : `All ${recordsList.length}`}</span>
+                              <ChevronDown
+                                className={`w-3 h-3 transition-transform duration-150 ${isRecordsExpanded ? 'rotate-180' : ''}`}
+                              />
+                            </span>
+                          </div>
+                        </div>
+
+                        {job.key !== 'sunrun' && job.key !== 'nyseg' && !isRecordsExpanded ? (
+                          <div className="space-y-1 font-mono text-[11px]">
                             <div className="flex items-center justify-between gap-2">
-                              <span className={`text-[10px] font-semibold uppercase tracking-wider ${mutedText}`}>
-                                Latest SunRun Record(s)
-                              </span>
-                              <span
-                                style={{ backgroundColor: '#c25e00', color: '#ffffff' }}
-                                className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
-                              >
-                                {latestSunrunRecs[0]?.date || '—'}
-                                {newSrDates.length > 0 ? ` (+${newSrDates.length} new)` : ''}
+                              <span className={mutedText}>Latest SunRun:</span>
+                              <span className="font-bold text-[#e07a16]">
+                                {allSunrunRecs[0]?.date || '—'} ({Number(allSunrunRecs[0]?.solar_kwh || 0).toFixed(1)} kWh)
                               </span>
                             </div>
-                            <div className="space-y-1 font-mono text-[11px]">
-                              {latestSunrunRecs.map((rec, i) => (
-                                <div key={rec.date} className="flex items-center justify-between gap-2">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={mutedText}>Latest NYSEG:</span>
+                              <span className="font-bold text-[#1f7a4c]">
+                                {allNysegRecs[0]?.date || '—'} ({allNysegRecs[0]?.nyseg_hours || 24}h)
+                              </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <span className={mutedText}>Total Intervals:</span>
+                              <span className="font-semibold">
+                                {(snapshotMeta?.nyseg_hourly_rows || 0).toLocaleString()} hrs
+                              </span>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className={`space-y-1 font-mono text-[11px] ${isRecordsExpanded ? 'max-h-72 overflow-y-auto pr-1 pt-0.5' : ''}`}>
+                              {visibleRecords.map((rec, i) => (
+                                <div key={rec.date} className="flex items-center justify-between gap-2 py-px">
                                   <span className="flex items-center gap-1.5">
                                     <span className={i === 0 ? 'font-bold' : mutedText}>{rec.date}</span>
                                     {i === 0 && (
-                                      <span className="px-1.5 py-px rounded text-[9px] font-sans font-bold bg-[#e07a16]/15 text-[#b45309]">
+                                      <span className={`px-1.5 py-px rounded text-[9px] font-sans font-bold ${headerMeta.latestClass}`}>
                                         Latest
                                       </span>
                                     )}
                                   </span>
-                                  <span className="font-bold text-[#e07a16]">
-                                    {Number(rec.solar_kwh || 0).toFixed(3)} kWh
-                                  </span>
+                                  {job.key === 'sunrun' ? (
+                                    <span className="font-bold text-[#e07a16]">
+                                      {Number(rec.solar_kwh || 0).toFixed(3)} kWh
+                                    </span>
+                                  ) : job.key === 'nyseg' ? (
+                                    <span className="font-semibold">
+                                      <span className="text-[#dc2626]">M01 {Number(rec.m01_import_kwh || 0).toFixed(1)}</span>
+                                      <span className={`mx-1 ${mutedText}`}>·</span>
+                                      <span className="text-[#1f7a4c]">M02 {Number(rec.m02_export_kwh || 0).toFixed(1)}</span>
+                                    </span>
+                                  ) : (
+                                    <span className="font-semibold">
+                                      <span className="text-[#e07a16]">{Number(rec.solar_kwh || 0).toFixed(1)}</span>
+                                      <span className={`mx-1 ${mutedText}`}>·</span>
+                                      <span className="text-[#dc2626]">M01 {Number(rec.m01_import_kwh || 0).toFixed(1)}</span>
+                                      <span className={`mx-1 ${mutedText}`}>·</span>
+                                      <span className="text-[#1f7a4c]">M02 {Number(rec.m02_export_kwh || 0).toFixed(1)}</span>
+                                    </span>
+                                  )}
                                 </div>
                               ))}
                             </div>
-                          </>
-                        )}
-                        {job.key === 'nyseg' && (
-                          <>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className={`text-[10px] font-semibold uppercase tracking-wider ${mutedText}`}>
-                                Latest NYSEG Record(s)
-                              </span>
-                              <span
-                                style={{ backgroundColor: '#15803d', color: '#ffffff' }}
-                                className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
-                              >
-                                {latestNysegRecs[0]?.date || '—'}
-                                {newNyDates.length > 0 ? ` (+${newNyDates.length} new)` : ''}
-                              </span>
-                            </div>
-                            <div className="space-y-1 font-mono text-[11px]">
-                              {latestNysegRecs.map((rec, i) => (
-                                <div key={rec.date} className="flex items-center justify-between gap-2">
-                                  <span className="flex items-center gap-1.5">
-                                    <span className={i === 0 ? 'font-bold' : mutedText}>{rec.date}</span>
-                                    {i === 0 && (
-                                      <span className="px-1.5 py-px rounded text-[9px] font-sans font-bold bg-[#1f7a4c]/15 text-[#1f7a4c]">
-                                        Latest
-                                      </span>
-                                    )}
-                                  </span>
-                                  <span className="font-semibold">
-                                    <span className="text-[#dc2626]">M01 {Number(rec.m01_import_kwh || 0).toFixed(1)}</span>
-                                    <span className={`mx-1 ${mutedText}`}>·</span>
-                                    <span className="text-[#1f7a4c]">M02 {Number(rec.m02_export_kwh || 0).toFixed(1)}</span>
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </>
-                        )}
-                        {job.key !== 'sunrun' && job.key !== 'nyseg' && (
-                          <>
-                            <div className="flex items-center justify-between gap-2">
-                              <span className={`text-[10px] font-semibold uppercase tracking-wider ${mutedText}`}>
-                                Latest Synced Records
-                              </span>
-                              <span
-                                style={{ backgroundColor: '#1e3a8a', color: '#ffffff' }}
-                                className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold"
-                              >
-                                {snapshotMeta?.reconciled_days || latestNysegRecs.length} reconciled
-                              </span>
-                            </div>
-                            <div className="space-y-1 font-mono text-[11px]">
-                              <div className="flex items-center justify-between gap-2">
-                                <span className={mutedText}>Latest SunRun:</span>
-                                <span className="font-bold text-[#e07a16]">
-                                  {latestSunrunRecs[0]?.date || '—'} ({Number(latestSunrunRecs[0]?.solar_kwh || 0).toFixed(1)} kWh)
+                            {isRecordsExpanded && recordsList.length > 3 && (
+                              <div className={`pt-1.5 border-t text-[10px] flex items-center justify-between ${darkMode ? 'border-slate-800' : 'border-[#ece8de]'} ${mutedText}`}>
+                                <span>
+                                  Showing all {recordsList.length} readings ({recordsList[recordsList.length - 1]?.date} → {recordsList[0]?.date})
                                 </span>
+                                <span className="font-semibold">Click to collapse</span>
                               </div>
-                              <div className="flex items-center justify-between gap-2">
-                                <span className={mutedText}>Latest NYSEG:</span>
-                                <span className="font-bold text-[#1f7a4c]">
-                                  {latestNysegRecs[0]?.date || '—'} ({latestNysegRecs[0]?.nyseg_hours || 24}h)
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between gap-2">
-                                <span className={mutedText}>Total Intervals:</span>
-                                <span className="font-semibold">
-                                  {(snapshotMeta?.nyseg_hourly_rows || 0).toLocaleString()} hrs
-                                </span>
-                              </div>
-                            </div>
+                            )}
                           </>
                         )}
                       </div>
